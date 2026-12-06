@@ -80,6 +80,8 @@ Never park a critical action where resizing, zoom or scrolling clips it. Keep it
 | `float: left` on mirrored UI | `float: inline-start` |
 | `translateX` or `background-position: left` on mirrored UI | A `[dir="rtl"]` override; neither has a logical form |
 | Sticky header with no `scroll-padding-block-start` | Set it to the header height |
+| `rounded-full` on media inside a flex row | `flex-none`/`shrink-0` on the flex-item *wrapper*, not the `img` — a shrinkable wrapper plus the `max-width: 100%` preflight squeezes width while fixed height holds |
+| `aspect-ratio` + `overflow-hidden` on a box with absolutely-positioned content | In-flow aspect-ratio spacer sharing a grid cell (`grid-cols-[minmax(0,1fr)]`), so the cell grows past the ratio — `min-h-fit` cannot help because abs children contribute no height |
 
 ## Reporting
 
