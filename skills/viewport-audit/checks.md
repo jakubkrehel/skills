@@ -12,11 +12,11 @@
 | `clipped` | A box hides part of the text inside it, with no ellipsis and no line clamp | `better-layout` | The box is a carousel or a collapsed panel |
 | `spill` | Text leaves a box that has a visible border or fill, its own or the card around it | `better-layout` | Never |
 | `overlap` | Text or a control is drawn over other text or another control, or two fixed layers collide | `better-layout` | The overlap is designed, such as a badge on a button |
-| `distorted` | An image is drawn at a different aspect ratio from its source | `better-ui` | Never |
+| `distorted` | An image is drawn at a different aspect ratio from its source | `better-ui` | Never. Crop it with `object-fit: cover` where the box has to keep its size, and say what the crop hides |
 
 The `overflow` check names the deepest element that forces the width. Where it could not tell which child is responsible it names the parent, and the cause is one of its children.
 
-An `overflow` entry that says the root hides it means the page already carries `overflow-x: hidden`. The content is cut off instead of scrollable, which is worse, so treat it as broken.
+An `overflow` entry that says the root hides it means the page already carries `overflow-x: hidden`. The content is cut off instead of scrollable, which is worse, so treat it as broken. Fix each element it hides and leave the declaration itself alone. Once the after sweep is clean it does nothing, so say that in the final message.
 
 ## Leads
 
@@ -28,7 +28,7 @@ An `overflow` entry that says the root hides it means the page already carries `
 | `longLines` | Running text passes 90 characters per line | `better-typography` | The text is long-form and has no cap on its measure |
 | `lopsided` | A wide viewport has far more empty space on one side | `better-layout` | The page has no sidebar or panel that explains it |
 | `stretched` | A button or input is wider than 800px | `better-layout` | Nothing about its content needs the width |
-| `upscaled` | A raster image is drawn more than a quarter wider than its source | `better-ui` | It looks soft in the screenshot |
+| `upscaled` | A raster image is drawn more than a quarter wider than its source | `better-ui` | It looks soft in the screenshot. The remedy is a larger file, so report it |
 | `covered` | Fixed and sticky bars take over 30% of the viewport height | `better-layout` | It happens on the landscape phone |
 | `targets` | A control is smaller than 24 by 24 CSS pixels | `better-accessibility` | The width is one a finger uses and no exception applies |
 | `tinyText` | Text renders below 12px | `better-typography` | The size came from a viewport unit or a narrow-width rule |
@@ -48,7 +48,7 @@ Read each screenshot for these. None of them trips a check.
 At the narrow end of a band:
 
 - A row of items squeezed until each holds a sliver of content, with room to drop to fewer columns.
-- A heading at its desktop size taking most of a phone screen.
+- A heading at its desktop size taking most of a phone screen, or one sized in viewport units that shrinks to body size.
 - Side padding from the desktop layout eating a third of a 320px screen.
 - A sidebar still beside the content, leaving the content a narrow strip.
 - A sticky header or cookie bar that leaves little of the screen for the page.

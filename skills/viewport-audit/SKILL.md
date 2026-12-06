@@ -22,9 +22,9 @@ The widths come from the project's own breakpoints and are exact. The probe's th
 
 ## Repair, never redesign
 
-Fix a finding when the remedy is a constraint. That means letting text wrap, capping a width, letting a track shrink, giving a table its own scroll container or moving a breakpoint to where the content stops fitting. Reusing a pattern the project already has at another width counts too.
+Fix a finding when the remedy is a constraint. That means letting text wrap, capping a width, letting a track shrink, giving a table its own scroll container or moving a breakpoint to where the content stops fitting. Reusing a pattern the project already has at another width counts too. So does stacking what sat side by side, such as a sidebar that moves above the page it squeezed.
 
-Leave it and report it when the remedy is a new design. A table that needs to become cards is the person's decision. So is a band that needs its own navigation pattern, or a page that needs a different composition on a wide screen. Capture the before screenshot, explain what you saw and move on.
+Leave it and report it when the remedy is a new design. A table that needs to become cards is the person's decision. So is a band that needs its own navigation pattern, such as a drawer or a tab bar, or a page that needs a different composition on a wide screen. Capture the before screenshot, explain what you saw and move on.
 
 ## 1. Find a browser and the running app
 
@@ -47,6 +47,7 @@ Then add the states a route hides behind one click, since they are the least tes
 - The navigation menu, at every width that shows a menu button.
 - Each dialog, drawer and popover the route can open.
 - A table or list with real rows in it. Seed data the way the project does when the route renders empty.
+- A cookie bar or banner that covers part of the page. Audit with it showing, then dismiss it and capture what it hid.
 
 Routes behind a sign-in need a session. Use the one the project documents for development, such as a seeded account or a bypass flag. Without one, audit the public routes and list the rest as not looked at. Never guess credentials, and never submit a form that writes data.
 
@@ -68,23 +69,23 @@ At each one, wait for `__viewportAudit.settle()` and call `__viewportAudit.probe
 
 Then look, because the probe cannot see awkward. Capture the page one viewport at a time, scrolling between captures. A full-page capture of a phone layout arrives too small to read. Look at both ends of every band on every route, and read each screenshot against the list in [checks.md](checks.md#what-only-a-look-catches).
 
-On an app with more routes than the run can look at, look at one route per layout at every width. Look at the rest at 320px, at the widest width and wherever the probe flagged something.
+Past about six routes, look at one route per layout at every width. Look at the rest at 320px, at the widest width and wherever the probe flagged something. Name the widths you skipped under what was not looked at.
 
-Add each finding to `findings.js` in the output folder as you confirm it, with the widths it spans and the cause in the code. One cause is one finding, however many routes and widths it shows up on. [browsers.md](browsers.md#the-output-folder) holds the folder and the file format.
+Note each finding as you confirm it, with the widths it spans and the cause in the code. One cause is one finding, however many routes and widths it shows up on. [browsers.md](browsers.md#the-output-folder) holds the output folder, the notes and the file format.
 
 ## 5. Capture the before screenshot while it is still broken
 
 Take the before screenshot when you confirm the finding, never after the fix is in. Load the route at the width where the finding is worst, call `__viewportAudit.mark()` with the elements at fault and save a viewport screenshot. The mark scrolls to the element and draws a numbered red outline around it.
 
-Record the viewport, the state and the marked selectors in the finding. The after screenshot has to repeat them exactly.
+Record the viewport, the state and the marked selectors in the notes. The after screenshot repeats them. Its scroll position may differ, since a fix moves things and the mark follows the element.
 
 ## 6. Fix the cause where it lives
 
 Trace each finding to the line that causes it. An element that overflows is often stretched by a child, and a component that breaks on one route breaks on every route that renders it. Fix the shared component once.
 
-Write the fix in the project's styling system, with its tokens and its existing breakpoints, following the owner skill named in [checks.md](checks.md). Fix broken findings first, then awkward ones.
+Write the fix in the project's styling system, with its tokens and its existing breakpoints. A breakpoint the framework defines and the project has not used yet counts as existing. Follow the owner skill named in [checks.md](checks.md). Fix broken findings first, then awkward ones.
 
-A fix repairs the layout at the failing widths and leaves every other width as it was. These hide a finding and repair nothing:
+A fix repairs the layout at the failing widths and leaves the widths that worked looking as they did. A breakpoint that moves changes the band between its old and new place, and nothing else. These hide a finding and repair nothing:
 
 - `overflow-x: hidden` on the root or a page wrapper.
 - `display: none` on content or a control that the narrow layout has no room for.
@@ -100,11 +101,11 @@ Edit the working tree. Commit, push or open a pull request only when the request
 
 ## 7. Sweep again and compare
 
-A fix at 390px can break 1280px. After the fixes, probe every route a changed file renders, at every viewport, with `__viewportAudit.probe({ run: 'after' })`. Then read `__viewportAudit.compare()`.
+A fix at 390px can break 1280px. After the fixes, probe every route a changed file renders, at every viewport, with `__viewportAudit.probe({ run: 'after' })`. Then read `__viewportAudit.compare()`. Call `__viewportAudit.reset('after')` before each repeat of this sweep, and repeat it after every further round of fixes.
 
-`pageScroll` shows how far each route scrolled sideways before and after, and is the number to trust first. Everything under `remaining` is still failing. Check each entry under `added` against a screenshot. It is either something a fix broke, which you repair or revert, or an old entry whose element moved when the markup changed. Look again at both ends of each band the fixes touched, since the probe cannot tell you a fix looks worse than what it replaced.
+`pageScroll` shows how far each route scrolled sideways before and after, and is the number to trust first. Everything under `remaining` is still failing. Check each entry under `added` against a screenshot. It is either something a fix broke, which you repair or revert, or an old entry whose element moved when the markup changed. A scroll container a fix added shows up there under `scrollers` and is expected. `probedInOneRunOnly` names the widths a new breakpoint added, which have no before to compare with, so look at those. Look again at both ends of each band the fixes touched, since the probe cannot tell you a fix looks worse than what it replaced.
 
-Run the project's type check, linter and build before the report.
+Run the project's type check, linter and build before the report, where it has them. Delete build output the run created, unless the project tracks it.
 
 ## 8. Capture the after screenshot and write the report
 
@@ -116,7 +117,7 @@ End with one message, in this order:
 
 1. **Where the evidence is.** The output folder and its `index.html`.
 2. **What was fixed.** One line per finding with what a person saw, the widths and the file changed.
-3. **What was left.** Findings reported and not fixed, each with the reason.
+3. **What was left.** Findings reported and not fixed, each with the reason. A choice you made inside a fix that the person may want made differently goes here too, and needs no screenshot.
 4. **What was not looked at.** Routes behind a sign-in, states you could not open, themes and locales the run skipped.
 5. **What is uncommitted.** The files changed, and the checks that passed or could not run.
 

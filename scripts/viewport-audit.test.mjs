@@ -9,7 +9,7 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const AUDIT = resolve(repo, "skills/viewport-audit/audit.js");
+const AUDIT = process.env.AUDIT_JS || resolve(repo, "skills/viewport-audit/audit.js");
 
 let chromium;
 try {
@@ -69,6 +69,13 @@ const cases = [
   { name: 'page under an open dialog is not overlap', w: 800, html: base('<main style="padding:24px"><p>' + 'Page text under the scrim. '.repeat(40) + '</p></main><div style="position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.4)"><div style="width:400px;background:#fff;padding:24px"><h2>Talk to sales</h2><input style="width:100%;height:40px"><button style="height:40px;margin-top:12px">Send</button></div></div>'), no: ['overlap', 'offscreen'] },
   { name: 'clipped text does not overlap what follows', w: 320, html: base('<div style="width:200px"><p id="x" style="height:40px;overflow:hidden;margin:0">For agencies with many clients and an accountant who needs access to everything.</p><ul style="margin:0"><li>Unlimited invoices</li><li>Reminders</li></ul></div>'), yes: { clipped: '#x' }, no: ['overlap'] },
   { name: 'a spanning last row is not an orphan', w: 800, html: base('<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>First<input style="width:100%"></label><label>Last<input style="width:100%"></label><label style="grid-column:span 2">Email<input style="width:100%"></label></div>'), no: ['orphan'] },
+  { name: 'in-flow link wholly past a masked edge', w: 320, html: base('<footer style="display:flex;justify-content:space-between;padding:20px"><span>© 2026 Trailhead Outfitters</span><nav id="n" style="display:flex;gap:24px"><a href="#">Shipping</a><a href="#">Returns</a><a href="#">Repairs</a><a href="#">Privacy</a><a id="c" href="#">Contact</a></nav></footer>', 'body{overflow-x:hidden}'), yes: { overflow: '#n' } },
+  { name: 'wrapped nav spills below a fixed-height sticky header', w: 400, html: base('<header id="h" style="position:sticky;top:0;height:60px;background:#fff;display:flex"><nav style="display:flex;flex-wrap:wrap;gap:8px 24px">' + '<a href="#" style="padding:8px 0">Sleeping systems</a>'.repeat(6) + '</nav></header><h1>Gear for the long way round</h1>'), yes: { spill: '#h' } },
+  { name: 'text under an opaque layer does not overlap it', w: 800, html: base('<div style="position:fixed;left:0;right:0;bottom:0;height:80px;background:#fff;z-index:1"><span>We use cookies to remember your cart and measure pages.</span></div><aside style="position:fixed;top:0;left:0;bottom:0;width:460px;background:#fff;z-index:2;display:flex;flex-direction:column;justify-content:flex-end"><button style="height:44px">Keep shopping</button></aside>'), no: ['overlap'] },
+  { name: 'a badge hung outside its card is not spill', w: 800, html: base('<div style="position:relative;width:200px;margin:40px;border:1px solid #ccc;padding:16px">Card<span style="position:absolute;top:-10px;right:-30px;background:#c00;color:#fff;padding:2px 8px">New arrival</span></div>'), no: ['spill', 'overlap'] },
+  { name: 'a stretched sibling does not hide the cause', w: 320, html: base('<div style="display:flex"><aside style="width:80px;flex:none">Nav</aside><div style="padding:16px"><h1>Settings</h1><section id="x" style="width:100vw;background:#eee">Danger zone</section></div></div>'), yes: { overflow: '#x' } },
+  { name: 'a fixed width parent is named over its only child', w: 320, html: base('<div id="x" style="width:420px;padding:0 12px;background:#eee"><nav><a href="#" style="display:block;padding:12px 0">Features</a></nav></div>'), yes: { overflow: '#x' } },
+  { name: 'a wide pre is reported once', w: 320, html: base('<article style="padding:16px"><pre id="x">const invoice = await ledgerly.invoices.create({ customer, lines, dueInDays: 30, currency })</pre></article>'), yes: { overflow: '#x' }, no: ['spill'] },
 ];
 
 let browser;

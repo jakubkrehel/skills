@@ -129,11 +129,28 @@
     if (cache.has(el)) return cache.get(el);
     const s = css(el);
     let out;
-    if (clips(s.overflowX) || scrolls(s.overflowX)) out = null;
+    const boxed = s.display !== 'inline' && s.display !== 'contents' && (parseFloat(s.borderRightWidth) > 0 || !/rgba?\(0, 0, 0, 0\)|transparent/.test(s.backgroundColor));
+    if (clips(s.overflowX) || scrolls(s.overflowX) || clips(s.overflowY) || scrolls(s.overflowY)) out = null;
+    else if (['absolute', 'fixed'].includes(s.position)) out = boxed ? el : null;
     else if (s.display !== 'inline' && s.display !== 'contents' && (parseFloat(s.borderRightWidth) > 0 || !/rgba?\(0, 0, 0, 0\)|transparent/.test(s.backgroundColor))) out = el;
     else out = framed(el.parentElement, cache);
     cache.set(el, out);
     return out;
+  }
+
+  // True when one of two overlapping elements is hidden under an opaque layer
+  // at the point where they meet, so nobody sees them collide.
+  function covered(a, b, x, y) {
+    if (x < 0 || y < 0 || x >= document.documentElement.clientWidth || y >= innerHeight) return false;
+    const top = document.elementFromPoint(x, y);
+    if (!top) return false;
+    const upper = a.contains(top) || top.contains(a) ? a : b.contains(top) || top.contains(b) ? b : null;
+    if (!upper) return true;
+    const lower = upper === a ? b : a;
+    for (let node = upper; node && !node.contains(lower); node = node.parentElement) {
+      if (!/rgba?\(0, 0, 0, 0\)|transparent/.test(css(node).backgroundColor)) return true;
+    }
+    return false;
   }
 
   function fixedRoot(el, cache) {
@@ -193,7 +210,9 @@
       // overflow: sticks out of the viewport with nothing confining it
       const inkRight = Math.max(r.right, ...rects.map((lr) => lr.right)) + scrollX;
       const scrollsPage = pageOverflow > 1 && !masked;
-      if (!isFixed && !box && inkRight > vw + 1 && (r.left + scrollX < vw || scrollsPage) && !['html', 'body'].includes(tag)) culprits.set(el, inkRight - vw);
+      // Wholly past the edge counts when it is in the flow. A panel moved there on purpose does not.
+      const parked = !['static', 'relative'].includes(s.position) || s.transform !== 'none' || (el.parentElement && css(el.parentElement).transform !== 'none');
+      if (!isFixed && !box && inkRight > vw + 1 && (r.left + scrollX < vw || scrollsPage || !parked) && !['html', 'body'].includes(tag)) culprits.set(el, inkRight - vw);
       if (!isFixed && !box && r.left + scrollX < -1 && r.right + scrollX > 0 && text) add('overflow', item(el, `${round(-r.left - scrollX)}px past the left edge, unreachable by scrolling`, -r.left - scrollX));
 
       // scrollers: content that scrolls sideways inside its own box
@@ -242,12 +261,13 @@
 
         // spill, through a child: text leaves the nearest ancestor that draws an edge
         const frame = framed(el.parentElement, frames);
-        if (frame && !fixed) {
+        if (frame && !['absolute', 'fixed'].includes(s.position)) {
           const f = frame.getBoundingClientRect();
-          let out = 0;
-          for (const lr of rects) out = Math.max(out, lr.right - f.right, f.left - lr.left);
           // A wrapper as wide as the viewport is the page itself, which overflow covers.
-          if (out > 1 && !(f.left <= 1 && f.right >= vw - 1)) spills.set(frame, Math.max(spills.get(frame) || 0, out));
+          const page = f.left + scrollX <= 1 && f.right + scrollX >= vw - 1;
+          let out = 0;
+          for (const lr of rects) out = Math.max(out, page ? 0 : lr.right - f.right, page ? 0 : f.left - lr.left, lr.top - f.bottom + 4);
+          if (out > 1) spills.set(frame, Math.max(spills.get(frame) || 0, out));
         }
 
         // wrapped: a control label that broke onto a second line
@@ -329,7 +349,22 @@
       let el = top;
       while (!el.matches(INTRINSIC)) {
         const kids = [...el.children].filter((c) => culprits.has(c));
-        const pick = kids.length === 1 ? kids : kids.filter(forces);
+        if (!kids.length) break;
+        // A child the box was stretched by narrows the box when it is taken out.
+        // Its stretched siblings do not, and neither does a child of a fixed width box.
+        const width = el.getBoundingClientRect().width;
+        const widens = kids.slice(0, 12).filter((kid) => {
+          const was = kid.style.getPropertyValue('display');
+          const priority = kid.style.getPropertyPriority('display');
+          kid.style.setProperty('display', 'none', 'important');
+          const narrower = el.getBoundingClientRect().width < width - 1;
+          kid.style.setProperty('display', was, priority);
+          if (!was) kid.style.removeProperty('display');
+          return narrower;
+        });
+        const sized = kids.length === 1 && !widens.length && culprits.get(el) > culprits.get(kids[0]) + 1;
+        if (sized) break;
+        const pick = widens.length === 1 ? widens : kids.length === 1 ? kids : kids.filter(forces);
         if (pick.length !== 1) break;
         el = pick[0];
       }
@@ -343,6 +378,8 @@
       if (list.length > 3) add('overflow', item(parent, `${list.length} children run up to ${round(by)}px past the right edge${suffix}`, by));
       else for (const x of list) add('overflow', item(x.el, `${round(x.by)}px past the right edge${suffix}`, x.by));
     }
+    if (found.spill && found.overflow) found.spill = found.spill.filter((x) => !found.overflow.some((o) => o.sel === x.sel));
+    if (found.spill && !found.spill.length) delete found.spill;
 
     // offscreen: fixed content outside the viewport that no scroll can reach
     const flagged = new Set();
@@ -399,6 +436,7 @@
         const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
         const h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
         if (w < 4 || h < 4 || h / Math.min(ra.height, rb.height) < 0.25) continue;
+        if (covered(A.el, B.el, Math.max(ra.left, rb.left) + w / 2, Math.max(ra.top, rb.top) + h / 2)) continue;
         const key = `${Math.min(flat[a].i, flat[b].i)}:${Math.max(flat[a].i, flat[b].i)}`;
         if (seen.has(key)) continue;
         seen.add(key);
@@ -532,17 +570,21 @@
 
   function digest(run = 'before') {
     const lines = [];
-    for (const [route, { tested, scroll, groups, notes, shared }] of Object.entries(grouped(run))) {
+    const all = grouped(run);
+    for (const [route, { tested, scroll, groups, notes, shared }] of Object.entries(all)) {
+      // A state is probed at a few widths, so "every width" is judged against its page.
+      const page = (all[route.replace(/ \[[^\]]*\]$/, '')] || {}).tested || tested;
       lines.push(`${route}  (${tested.length} viewport${tested.length === 1 ? '' : 's'}: ${tested.join(' ')})${shared ? `  plus ${shared} already listed for the page beneath` : ''}`);
       if (scroll.length) lines.push(`  page scrolls sideways at ${spans(scroll.map((x) => x.key), tested)}, worst ${Math.max(...scroll.map((x) => x.px))}px`);
       for (const { note, widths } of notes) lines.push(`  note  ${spans(widths, tested)}  ${note}`);
       for (const check of [...BROKEN, ...LEADS]) {
         const rows = groups.filter((g) => g.check === check);
-        for (const g of rows.slice(0, CAP)) {
-          const every = g.widths.length === tested.length && tested.length > 1 ? '  [every width]' : '';
+        const cap = BROKEN.includes(check) ? CAP * 4 : CAP;
+        for (const g of rows.slice(0, cap)) {
+          const every = g.widths.length === tested.length && tested.length >= page.length && tested.length > 1 ? '  [every width]' : '';
           lines.push(`  ${tierOf(check)}  ${check}  ${spans(g.widths, tested)}${every}  ${g.sel}${g.cls ? `  .${g.cls.split(' ').slice(0, 4).join('.')}` : ''}${g.text ? `  "${g.text}"` : ''}  ${g.worst.detail} at ${g.at}`);
         }
-        if (rows.length > CAP) lines.push(`  ${tierOf(check)}  ${check}  and ${rows.length - CAP} more elements`);
+        if (rows.length > cap) lines.push(`  ${tierOf(check)}  ${check}  and ${rows.length - cap} more elements`);
       }
       if (!groups.length && !notes.length) lines.push('  nothing measured');
     }
@@ -554,7 +596,8 @@
   function compare(a = 'before', b = 'after') {
     const before = grouped(a);
     const after = grouped(b);
-    const out = { pageScroll: [], resolved: [], remaining: [], added: [], notProbedAgain: [] };
+    const out = { pageScroll: [], resolved: [], remaining: [], added: [], notProbedAgain: [], probedInOneRunOnly: [] };
+    let cured = 0;
     const line = (route, g) => `${route}  ${tierOf(g.check)}  ${g.check}  ${g.sel}${g.text ? `  "${g.text}"` : ''}`;
     for (const [route, was] of Object.entries(before)) {
       const now = after[route];
@@ -565,8 +608,11 @@
       const then = Object.fromEntries(was.scroll.map((x) => [x.key, x.px]));
       const today = Object.fromEntries(now.scroll.map((x) => [x.key, x.px]));
       for (const key of order(new Set([...Object.keys(then), ...Object.keys(today)]))) {
-        if ((then[key] || 0) !== (today[key] || 0)) out.pageScroll.push(`${route}  at ${key}: ${then[key] || 0}px sideways before, ${today[key] || 0}px after`);
+        if (then[key] && !today[key]) cured++;
+        else if ((then[key] || 0) !== (today[key] || 0)) out.pageScroll.push(`${route}  at ${key}: ${then[key] || 0}px sideways before, ${today[key] || 0}px after`);
       }
+      const once = [...was.tested.filter((k) => !now.tested.includes(k)).map((k) => `${k} before only`), ...now.tested.filter((k) => !was.tested.includes(k)).map((k) => `${k} after only`)];
+      if (once.length) out.probedInOneRunOnly.push(`${route}  ${once.join(', ')}`);
       const left = new Set(now.groups);
       const match = (g) => [...left].find((x) => x.check === g.check && x.sel === g.sel) || (g.text && [...left].find((x) => x.check === g.check && x.text === g.text));
       for (const g of was.groups) {
@@ -579,6 +625,7 @@
       }
       for (const g of left) out.added.push(`${line(route, g)}  ${spans(g.widths, now.tested)}: ${g.worst.detail}`);
     }
+    if (cured) out.pageScroll.unshift(`${cured} viewport${cured === 1 ? '' : 's'} scrolled sideways before and no longer do${out.pageScroll.length ? '. The rows below still do, or do now' : ''}`);
     for (const [route, now] of Object.entries(after)) {
       if (!before[route]) for (const g of now.groups) out.added.push(`${line(route, g)}  ${spans(g.widths, now.tested)}: ${g.worst.detail}`);
     }
@@ -655,10 +702,22 @@
     return { width: document.documentElement.clientWidth, height: window.innerHeight, pageHeight: scroller.scrollHeight, screens: screens() };
   }
 
+  // One screen per step, less whatever fixed and sticky bars keep covered.
   function screens() {
     const scroller = document.scrollingElement || document.documentElement;
+    const vw = document.documentElement.clientWidth;
+    let bars = 0;
+    for (const el of document.body.querySelectorAll('*')) {
+      const s = css(el);
+      if ((s.position !== 'fixed' && s.position !== 'sticky') || !visible(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width >= vw * 0.5 && r.height < innerHeight * 0.4 && (r.top <= 1 || r.bottom >= innerHeight - 1)) bars += r.height;
+    }
+    const step = Math.max(innerHeight * 0.5, innerHeight - bars);
+    const last = Math.max(0, scroller.scrollHeight - innerHeight);
     const out = [];
-    for (let y = 0; y < scroller.scrollHeight - 1 && out.length < 12; y += window.innerHeight) out.push(Math.min(y, Math.max(0, scroller.scrollHeight - window.innerHeight)));
+    for (let y = 0; y < last && out.length < 15; y += step) out.push(round(y));
+    out.push(last);
     return [...new Set(out)];
   }
 
@@ -682,7 +741,8 @@
       return { target, el, label: target.label ?? String(i + 1) };
     });
     const first = resolved.find((x) => x.el);
-    if (first && opts.scroll !== false) {
+    if (typeof opts.scrollY === 'number') window.scrollTo({ left: 0, top: opts.scrollY, behavior: 'instant' });
+    else if (first && opts.scroll !== false) {
       first.el.scrollIntoView({ block: first.el.getBoundingClientRect().height > innerHeight ? 'start' : 'center', behavior: 'instant' });
       window.scrollTo({ left: 0, top: Math.max(0, scrollY - (first.el.getBoundingClientRect().height > innerHeight ? 80 : 0)), behavior: 'instant' });
     }
@@ -732,6 +792,13 @@
     return chain.map((c) => ({ sel: c.sel, cls: c.cls, text: c.text, box: c.box }));
   }
 
+  // The stored runs as text, for a driver whose page does not outlive one script.
+  const dump = () => sessionStorage.getItem(KEY) || '{}';
+  function load(json) {
+    sessionStorage.setItem(KEY, typeof json === 'string' ? json : JSON.stringify(json));
+    return Object.keys(state());
+  }
+
   function reset(run) {
     const store = state();
     if (run) delete store[run];
@@ -739,5 +806,5 @@
     return true;
   }
 
-  window.__viewportAudit = { probe, digest, compare, breakpoints, settle, screens, scroll, mark, unmark, at, reset };
+  window.__viewportAudit = { probe, digest, compare, breakpoints, settle, screens, scroll, mark, unmark, at, reset, dump, load };
 })();

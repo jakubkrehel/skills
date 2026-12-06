@@ -87,13 +87,14 @@
   if (!findings.length) root.append(el('p', { class: 'empty' }, 'Nothing broke and nothing looked awkward at the widths above.'));
 
   findings.forEach((f, i) => {
-    const figure = (kind, src) => el('figure', { class: kind },
-      el('figcaption', {}, kind === 'before' ? 'Before' : 'After', f.shot ? el('span', {}, f.shot) : null),
+    const figure = (kind, src, shot) => el('figure', { class: kind },
+      el('figcaption', {}, kind === 'before' ? 'Before' : 'After', shot ? el('span', {}, shot) : null),
       el('div', { class: 'stage' }, src
         ? el('img', { src, alt: `${kind === 'before' ? 'Before' : 'After'}: ${f.title}` })
         : el('div', { class: 'none' }, 'No screenshot')),
     );
-    const shots = el('div', { class: 'shots' }, figure('before', f.before), f.after || f.status !== 'left' ? figure('after', f.after) : null);
+    const pair = (x) => el('div', { class: 'shots' }, figure('before', x.before, x.shot), x.after || f.status !== 'left' ? figure('after', x.after, x.shot) : null);
+    const pairs = [f, ...(f.also || [])].map(pair);
     const notes = el('dl', { class: 'notes' },
       f.was ? el('div', {}, el('dt', {}, 'What was wrong'), el('dd', {}, f.was)) : null,
       f.now ? el('div', {}, el('dt', {}, f.status === 'left' ? 'Why it was left' : 'What changed'), el('dd', {}, f.now)) : null,
@@ -105,17 +106,19 @@
           el('span', { class: 'n' }, String(f.id ?? i + 1)),
           el('div', {},
             el('h2', {}, f.title),
-            el('p', { class: 'meta' }, [f.kind === 'awkward' ? 'Awkward' : 'Broken', f.route, f.widths ? `${f.widths}px` : null, f.owner].filter(Boolean).join(' · ')),
+            el('p', { class: 'meta' }, [f.kind === 'awkward' ? 'Awkward' : 'Broken', f.route, f.widths ? (/[×x]/.test(f.widths) ? f.widths : `${f.widths}px`) : null, f.owner].filter(Boolean).join(' · ')),
           ),
         ),
         el('span', { class: `status ${f.status || 'left'}` }, STATUS[f.status] || STATUS.left),
       ),
       notes,
-      shots,
+      pairs,
     ));
     // Wide captures read better stacked than squeezed side by side.
-    const first = shots.querySelector('img');
-    if (first) first.addEventListener('load', () => shots.classList.toggle('stacked', first.naturalWidth / first.naturalHeight > 1.25), { once: true });
+    for (const shots of pairs) {
+      const first = shots.querySelector('img');
+      if (first) first.addEventListener('load', () => shots.classList.toggle('stacked', first.naturalWidth / first.naturalHeight > 1.25), { once: true });
+    }
   });
 
   for (const [heading, list] of [['Routes covered', data.routes], ['Not looked at', data.notLooked]]) {
