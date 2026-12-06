@@ -59,6 +59,14 @@ Content scrolls beneath sticky chrome. Set `scroll-padding-block-start` to the s
 
 Breakpoints come from the content, not device presets. Keep the expanded layout until it stops fitting, then collapse. Prefer container queries for component-level adaptation, and test the smallest and largest supported sizes first. See [spacing-and-adaptivity.md](spacing-and-adaptivity.md#hold-structure-until-it-breaks).
 
+## Keep fixed-size items from shrinking
+
+Icons, avatars, checkboxes and icon buttons have a fixed size. Flex items shrink by default, so a tight row squashes a circle into a capsule or crushes an icon. Set `flex-shrink: 0` on the flex item. If the image sits in a wrapper, set it on the wrapper. See [spacing-and-adaptivity.md](spacing-and-adaptivity.md#keep-fixed-size-items-from-shrinking).
+
+## Let long content shrink
+
+A flex child or a `1fr` grid track won't shrink below its content's minimum width. A long word, URL, ID or wide table then pushes the layout past the viewport. Set `min-width: 0` on the flex child and `minmax(0, 1fr)` on the track. Wrapping, truncation and `nowrap` on labels are `better-typography`'s, and they only work once the box can shrink. See [spacing-and-adaptivity.md](spacing-and-adaptivity.md#let-long-content-shrink).
+
 ## Plan for growth and clipping
 
 Translated strings grow, and short ones grow proportionally more, so a one-word button label is the riskiest thing on the screen. Size text containers with `max-width` and `min-height`, never a fixed width or height, and let rows wrap. Test with pseudo-localization and one long-string locale such as German.
@@ -70,6 +78,7 @@ Never park a critical action where resizing, zoom or scrolling clips it. Keep it
 | Detection pattern | Fix |
 | --- | --- |
 | `grid-template-columns: … 1fr` or a flex child holding long text or a wide table, overflowing its track | `minmax(0, 1fr)` on the track, `min-width: 0` on the flex child |
+| Fixed-size flex child such as an icon or avatar, shrinking in a tight row | `flex-shrink: 0` on the flex item, including a wrapper around the image |
 | `width: 100vw` | `width: 100%`; `100vw` includes the scrollbar and scrolls horizontally on desktop |
 | `height: 100vh` on a full-height mobile pane | `100dvh` tracks the toolbar. The on-screen keyboard resizes only the visual viewport, so keep the bottom action in stable chrome |
 | `height:` with a fixed length on a box holding text | `min-height`, or `max-height` with `overflow-y: auto` |
