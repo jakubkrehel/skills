@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewport audit</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fafafa; --surface: #fff; --line: #e6e6e6; --ink: #171717; --muted: #6b6b6b;
+    --before: #e11d48; --after: #16a34a; --chip: #f0f0f0; --stage: #f2f2f2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0e0e0e; --surface: #171717; --line: #2a2a2a; --ink: #ededed; --muted: #9a9a9a; --chip: #232323; --stage: #101010; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 1240px; margin-inline: auto; padding: 48px 24px 96px; }
+  h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 650; }
+  h2 { margin: 0; font-size: 18px; line-height: 1.3; letter-spacing: -0.01em; font-weight: 600; text-wrap: balance; }
+  h3 { margin: 56px 0 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  p { margin: 0; }
+  code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+  .lede { margin-top: 8px; color: var(--muted); max-width: 70ch; }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 24px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 13px; }
+  .facts b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .chip { padding: 2px 8px; border-radius: 999px; background: var(--chip); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
+  article { margin-top: 24px; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+  header.card { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 12px 24px; }
+  .title { display: flex; gap: 12px; min-width: 0; flex: 1 1 320px; }
+  .n { flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--chip); font-size: 13px; font-weight: 600; line-height: 28px; text-align: center; font-variant-numeric: tabular-nums; }
+  .meta { margin-top: 4px; color: var(--muted); font-size: 13px; }
+  .status { flex: none; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid currentColor; }
+  .status.fixed { color: var(--after); }
+  .status.left, .status.unverified { color: var(--muted); }
+  .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 32px; margin: 20px 0 0; }
+  .notes dt { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .notes dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+  .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+  .shots.stacked { grid-template-columns: minmax(0, 1fr); }
+  figure { margin: 0; min-width: 0; }
+  figcaption { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 600; }
+  figcaption::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--before); }
+  figure.after figcaption::before { background: var(--after); }
+  figcaption span { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stage { display: grid; place-items: center; padding: 16px; border-radius: 12px; background: var(--stage); }
+  .stage img { display: block; max-width: 100%; height: auto; max-height: 720px; border-radius: 6px; outline: 1px solid rgb(0 0 0 / 0.1); outline-offset: -1px; }
+  .stage .none { padding: 48px 16px; color: var(--muted); font-size: 13px; text-align: center; }
+  ul.plain { margin: 0; padding-left: 20px; color: var(--muted); }
+  ul.plain li + li { margin-top: 4px; }
+  .empty { margin-top: 32px; padding: 48px 24px; border: 1px dashed var(--line); border-radius: 16px; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<main id="report"></main>
+<script src="findings.js"></script>
+<script>
+  const data = window.viewportAudit || { findings: [] };
+  const root = document.getElementById('report');
+  const el = (tag, attrs = {}, ...kids) => {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) if (v != null) node.setAttribute(k, v);
+    for (const kid of kids.flat()) if (kid != null && kid !== false) node.append(kid);
+    return node;
+  };
+  const STATUS = { fixed: 'Fixed', left: 'Left for you', unverified: 'Fixed, not verified' };
+  const findings = data.findings || [];
+  const count = (status) => findings.filter((f) => f.status === status).length;
+
+  document.title = `Viewport audit${data.project ? ` · ${data.project}` : ''}`;
+  root.append(
+    el('h1', {}, `Viewport audit${data.project ? ` · ${data.project}` : ''}`),
+    data.summary ? el('p', { class: 'lede' }, data.summary) : null,
+    el('ul', { class: 'facts' },
+      data.date ? el('li', {}, data.date) : null,
+      data.url ? el('li', {}, data.url) : null,
+      el('li', {}, el('b', {}, String(findings.length)), ` finding${findings.length === 1 ? '' : 's'}`),
+      el('li', {}, el('b', {}, String(count('fixed'))), ' fixed'),
+      count('unverified') ? el('li', {}, el('b', {}, String(count('unverified'))), ' fixed, not verified') : null,
+      count('left') ? el('li', {}, el('b', {}, String(count('left'))), ' left for you') : null,
+      data.browser ? el('li', {}, `Captured with ${data.browser}`) : null,
+    ),
+    data.widths && data.widths.length ? el('div', { class: 'chips', 'aria-label': 'Widths tested' }, data.widths.map((w) => el('span', { class: 'chip' }, `${w}`))) : null,
+  );
+
+  if (!findings.length) root.append(el('p', { class: 'empty' }, 'Nothing broke and nothing looked awkward at the widths above.'));
+
+  findings.forEach((f, i) => {
+    const figure = (kind, src) => el('figure', { class: kind },
+      el('figcaption', {}, kind === 'before' ? 'Before' : 'After', f.shot ? el('span', {}, f.shot) : null),
+      el('div', { class: 'stage' }, src
+        ? el('img', { src, alt: `${kind === 'before' ? 'Before' : 'After'}: ${f.title}`, loading: 'lazy' })
+        : el('div', { class: 'none' }, 'No screenshot')),
+    );
+    const shots = el('div', { class: 'shots' }, figure('before', f.before), f.after || f.status !== 'left' ? figure('after', f.after) : null);
+    const notes = el('dl', { class: 'notes' },
+      f.was ? el('div', {}, el('dt', {}, 'What was wrong'), el('dd', {}, f.was)) : null,
+      f.now ? el('div', {}, el('dt', {}, f.status === 'left' ? 'Why it was left' : 'What changed'), el('dd', {}, f.now)) : null,
+      f.files && f.files.length ? el('div', {}, el('dt', {}, 'Files'), el('dd', {}, f.files.flatMap((file, j) => [j ? el('br') : null, el('code', {}, file)]))) : null,
+    );
+    root.append(el('article', { id: `finding-${f.id ?? i + 1}` },
+      el('header', { class: 'card' },
+        el('div', { class: 'title' },
+          el('span', { class: 'n' }, String(f.id ?? i + 1)),
+          el('div', {},
+            el('h2', {}, f.title),
+            el('p', { class: 'meta' }, [f.kind === 'awkward' ? 'Awkward' : 'Broken', f.route, f.widths ? `${f.widths}px` : null, f.owner].filter(Boolean).join(' · ')),
+          ),
+        ),
+        el('span', { class: `status ${f.status || 'left'}` }, STATUS[f.status] || STATUS.left),
+      ),
+      notes,
+      shots,
+    ));
+    // Wide captures read better stacked than squeezed side by side.
+    const first = shots.querySelector('img');
+    if (first) first.addEventListener('load', () => shots.classList.toggle('stacked', first.naturalWidth / first.naturalHeight > 1.25), { once: true });
+  });
+
+  for (const [heading, list] of [['Routes covered', data.routes], ['Not looked at', data.notLooked]]) {
+    if (list && list.length) root.append(el('h3', {}, heading), el('ul', { class: 'plain' }, list.map((x) => el('li', {}, x))));
+  }
+</script>
+</body>
+</html>

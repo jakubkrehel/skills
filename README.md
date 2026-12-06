@@ -30,5 +30,6 @@ npx skills add jakubkrehel/skills
 - [**build-design**](skills/build-design/SKILL.md): Builds UI from a Figma file or a design image so it matches the design, using the project's existing tokens and components.
 - [**state-machine**](skills/state-machine/SKILL.md): Renders every state of a component you choose on a throwaway page, with mock data and a switcher, so you can work on each state. User-invoked.
 - [**variant**](skills/variant/SKILL.md): Builds multiple **variants** of a component you're working on and helps you iterate and pick one. User-invoked.
+- [**viewport-audit**](skills/viewport-audit/SKILL.md): Audits your app at **every width** from phone to desktop, fixes what **breaks** or looks **awkward** and saves annotated **before and after screenshots** to your desktop. User-invoked.
 - [**afk**](skills/afk/SKILL.md): Works through a project while you're away, finding **improvements** and **new ideas**, building the best of them on a local branch and leaving a report for when you're back. User-invoked.
 - [**upskill**](skills/upskill/SKILL.md): Studies a project and your past agent sessions on it, proposes the **skills**, **hooks** and **automations** that would have saved you the most time, then builds the ones you pick. User-invoked.
