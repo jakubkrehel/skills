@@ -122,6 +122,20 @@
     return out;
   }
 
+  // The nearest ancestor with a border or a fill that lets its content show
+  // past its edge, stopping at anything that would hide or scroll it.
+  function framed(el, cache) {
+    if (!el || el === document.body || el === document.documentElement) return null;
+    if (cache.has(el)) return cache.get(el);
+    const s = css(el);
+    let out;
+    if (clips(s.overflowX) || scrolls(s.overflowX)) out = null;
+    else if (s.display !== 'inline' && s.display !== 'contents' && (parseFloat(s.borderRightWidth) > 0 || !/rgba?\(0, 0, 0, 0\)|transparent/.test(s.backgroundColor))) out = el;
+    else out = framed(el.parentElement, cache);
+    cache.set(el, out);
+    return out;
+  }
+
   function fixedRoot(el, cache) {
     if (cache.has(el)) return cache.get(el);
     let out = null;
@@ -143,6 +157,8 @@
     const containers = new Map();
     const fixedRoots = new Map();
     const culprits = new Map();
+    const frames = new Map();
+    const spills = new Map();
     const inks = [];
     const textBounds = { left: Infinity, right: -Infinity };
 
@@ -162,8 +178,19 @@
       const isFixed = fixed && css(fixed).position === 'fixed';
       const box = container(el, containers);
 
+      // Text that a box hides is not on screen, so measure only what shows.
+      const ownX = clips(s.overflowX) || scrolls(s.overflowX);
+      const ownY = clips(s.overflowY) || scrolls(s.overflowY);
+      const hider = box ? box.el.getBoundingClientRect() : null;
+      const rects = [];
+      for (const lr of text ? lineRects(el) : []) {
+        const left = Math.max(lr.left, ownX ? r.left : -Infinity, hider ? hider.left : -Infinity);
+        const right = Math.min(lr.right, ownX ? r.right : Infinity, hider ? hider.right : Infinity);
+        const bottom = Math.min(lr.bottom, ownY ? r.bottom : Infinity);
+        if (right - left >= 1 && bottom - lr.top >= 1) rects.push({ left, right, top: lr.top, bottom, width: right - left, height: bottom - lr.top });
+      }
+
       // overflow: sticks out of the viewport with nothing confining it
-      const rects = text ? lineRects(el) : [];
       const inkRight = Math.max(r.right, ...rects.map((lr) => lr.right)) + scrollX;
       const scrollsPage = pageOverflow > 1 && !masked;
       if (!isFixed && !box && inkRight > vw + 1 && (r.left + scrollX < vw || scrollsPage) && !['html', 'body'].includes(tag)) culprits.set(el, inkRight - vw);
@@ -211,6 +238,16 @@
           let out = 0;
           for (const lr of rects) out = Math.max(out, lr.right - r.right - 3, r.left - lr.left - 3, lr.bottom - r.bottom - Math.max(4, fontSize * 0.3), r.top - lr.top - Math.max(4, fontSize * 0.3));
           if (out > 0) add('spill', item(el, `text runs ${round(out + 3)}px outside its own box`, out));
+        }
+
+        // spill, through a child: text leaves the nearest ancestor that draws an edge
+        const frame = framed(el.parentElement, frames);
+        if (frame && !fixed) {
+          const f = frame.getBoundingClientRect();
+          let out = 0;
+          for (const lr of rects) out = Math.max(out, lr.right - f.right, f.left - lr.left);
+          // A wrapper as wide as the viewport is the page itself, which overflow covers.
+          if (out > 1 && !(f.left <= 1 && f.right >= vw - 1)) spills.set(frame, Math.max(spills.get(frame) || 0, out));
         }
 
         // wrapped: a control label that broke onto a second line
@@ -266,17 +303,21 @@
           const kr = k.getBoundingClientRect();
           const mid = kr.top + kr.height / 2;
           const row = rows.find((x) => (mid > x.top && mid < x.bottom) || (x.mid > kr.top && x.mid < kr.bottom));
-          if (row) row.n++;
-          else rows.push({ top: kr.top, bottom: kr.bottom, mid, n: 1 });
+          if (row) row.n++, (row.width = Math.min(row.width, kr.width));
+          else rows.push({ top: kr.top, bottom: kr.bottom, mid, n: 1, width: kr.width });
         }
         const widest = Math.max(0, ...rows.map((x) => x.n));
         if (rows.length >= 2 && widest >= 2) {
           const last = rows[rows.length - 1];
           const navRow = el.closest('header, nav, [role="toolbar"], [role="tablist"]');
           if (navRow && s.display.includes('flex')) add('wrapped', item(el, `row wraps onto ${rows.length} lines`, rows.length));
-          else if (last.n === 1 && kids.length >= 3) add('orphan', item(el, `${widest} columns, last row holds 1 of ${kids.length}`, widest));
+          else if (last.n === 1 && kids.length >= 3 && last.width < Math.min(...rows.filter((x) => x.n === widest).map((x) => x.width)) * 1.5) add('orphan', item(el, `${widest} columns, last row holds 1 of ${kids.length}`, widest));
         }
       }
+    }
+
+    for (const [frame, out] of spills) {
+      if (!(found.spill || []).some((x) => x.sel === selector(frame))) add('spill', item(frame, `content runs ${round(out)}px outside this box`, out));
     }
 
     // Report the element that forces the width, not the ancestors it stretched.
@@ -402,7 +443,7 @@
 
     const route = location.pathname + location.search + (opts.state ? ` [${opts.state}]` : '');
     const store = state();
-    ((store[run] ||= {})[route] ||= {})[vw] = { vh, pageOverflow: Math.max(0, pageOverflow), navControls, found, counts, notes };
+    ((store[run] ||= {})[route] ||= {})[keyOf(vw, vh)] = { vh, pageOverflow: Math.max(0, pageOverflow), navControls, found, counts, notes };
     save(store);
 
     const brief = {};
@@ -410,53 +451,60 @@
       brief[check] = list.slice(0, CAP).map((x) => `${x.sel}${x.text ? ` "${x.text}"` : ''}: ${x.detail}`);
       if (counts[check] > CAP) brief[check].push(`and ${counts[check] - CAP} more`);
     }
-    return { run, route, width: vw, height: vh, pageOverflow: Math.max(0, pageOverflow), broken: BROKEN.filter((c) => found[c]), leads: LEADS.filter((c) => found[c]), notes, found: brief };
+    const head = { run, route, width: vw, height: vh, pageOverflow: Math.max(0, pageOverflow), broken: BROKEN.filter((c) => found[c]), leads: LEADS.filter((c) => found[c]), notes };
+    return opts.quiet ? `${route} ${vw}×${vh} broken: ${head.broken.join(' ') || 'none'} | leads: ${head.leads.join(' ') || 'none'}${notes.length ? ` | ${notes.join('; ')}` : ''}` : { ...head, found: brief };
   }
 
-  function spans(widths, tested) {
+  // A viewport is keyed by its width. A landscape phone carries its height too,
+  // so it never reads as one more portrait width.
+  const keyOf = (vw, vh) => (vh < vw * 0.6 && vw < 1000 ? `${vw}×${vh}` : `${vw}`);
+  const landscape = (key) => key.includes('×');
+  const order = (keys) => [...keys].sort((x, y) => landscape(x) - landscape(y) || parseInt(x) - parseInt(y));
+
+  function spans(keys, tested) {
     const out = [];
-    let start = null;
-    let prev = null;
-    for (const w of tested) {
-      if (widths.includes(w)) {
-        if (start === null) start = w;
-        prev = w;
-      } else if (start !== null) {
-        out.push(start === prev ? `${start}` : `${start}–${prev}`);
-        start = null;
-      }
+    let run = [];
+    const flush = () => {
+      if (run.length) out.push(run.length === 1 ? run[0] : `${run[0]}–${run[run.length - 1]}`);
+      run = [];
+    };
+    for (const key of tested) {
+      if (keys.includes(key) && !landscape(key)) run.push(key);
+      else flush();
+      if (keys.includes(key) && landscape(key)) out.push(key);
     }
-    if (start !== null) out.push(start === prev ? `${start}` : `${start}–${prev}`);
+    flush();
     return out.join(', ');
   }
 
   function grouped(run) {
     const store = state()[run] || {};
     const routes = {};
-    for (const [route, byWidth] of Object.entries(store)) {
-      const tested = Object.keys(byWidth).map(Number).sort((a, b) => a - b);
+    for (const [route, byKey] of Object.entries(store)) {
+      const tested = order(Object.keys(byKey));
       const groups = new Map();
       const notes = new Map();
-      for (const w of tested) {
-        for (const note of byWidth[w].notes) notes.set(note, [...(notes.get(note) || []), w]);
-        for (const [check, list] of Object.entries(byWidth[w].found)) {
+      for (const key of tested) {
+        for (const note of byKey[key].notes) notes.set(note, [...(notes.get(note) || []), key]);
+        for (const [check, list] of Object.entries(byKey[key].found)) {
           for (const x of list) {
-            const key = `${check}|${x.sel}`;
-            const g = groups.get(key) || { check, sel: x.sel, cls: x.cls, text: x.text, widths: [], worst: x, at: w };
-            g.widths.push(w);
-            if (x.size > g.worst.size) (g.worst = x), (g.at = w);
-            groups.set(key, g);
+            const id = `${check}|${x.sel}`;
+            const g = groups.get(id) || { check, sel: x.sel, cls: x.cls, text: x.text, widths: [], worst: x, at: key };
+            g.widths.push(key);
+            if (x.size > g.worst.size) (g.worst = x), (g.at = key);
+            groups.set(id, g);
           }
         }
       }
       // A band with fewer navigation controls than both neighbours lost its menu.
-      const nav = tested.map((w) => byWidth[w].navControls ?? 0);
+      const portrait = tested.filter((key) => !landscape(key));
       const bands = [];
-      nav.forEach((n, i) => {
+      for (const key of portrait) {
+        const n = byKey[key].navControls ?? 0;
         const last = bands[bands.length - 1];
-        if (last && last.n === n) last.widths.push(tested[i]);
-        else bands.push({ n, widths: [tested[i]] });
-      });
+        if (last && last.n === n) last.widths.push(key);
+        else bands.push({ n, widths: [key] });
+      }
       bands.forEach((band, i) => {
         const prev = bands[i - 1];
         const next = bands[i + 1];
@@ -464,7 +512,8 @@
           groups.set(`vanished|${band.widths[0]}`, { check: 'vanished', sel: 'header, nav', cls: '', text: '', widths: band.widths, at: band.widths[0], worst: { size: 0, detail: `${band.n} navigation controls visible, against ${prev.n} at ${prev.widths[prev.widths.length - 1]} and ${next.n} at ${next.widths[0]}` } });
         }
       });
-      routes[route] = { tested, groups: [...groups.values()], notes: [...notes].map(([note, widths]) => ({ note, widths })) };
+      const scroll = tested.filter((key) => byKey[key].pageOverflow > 1).map((key) => ({ key, px: byKey[key].pageOverflow }));
+      routes[route] = { tested, scroll, groups: [...groups.values()], notes: [...notes].map(([note, widths]) => ({ note, widths })) };
     }
     // An opened state repeats the page beneath it. Keep only what the state adds.
     for (const [route, entry] of Object.entries(routes)) {
@@ -479,47 +528,59 @@
     return routes;
   }
 
+  const tierOf = (check) => (BROKEN.includes(check) ? 'BROKEN' : 'lead  ');
+
   function digest(run = 'before') {
     const lines = [];
-    for (const [route, { tested, groups, notes, shared }] of Object.entries(grouped(run))) {
-      lines.push(`${route}  (${tested.length} width${tested.length === 1 ? '' : 's'}, ${tested[0]}–${tested[tested.length - 1]})${shared ? `  plus ${shared} already listed for the page beneath` : ''}`);
+    for (const [route, { tested, scroll, groups, notes, shared }] of Object.entries(grouped(run))) {
+      lines.push(`${route}  (${tested.length} viewport${tested.length === 1 ? '' : 's'}: ${tested.join(' ')})${shared ? `  plus ${shared} already listed for the page beneath` : ''}`);
+      if (scroll.length) lines.push(`  page scrolls sideways at ${spans(scroll.map((x) => x.key), tested)}, worst ${Math.max(...scroll.map((x) => x.px))}px`);
       for (const { note, widths } of notes) lines.push(`  note  ${spans(widths, tested)}  ${note}`);
-      for (const tier of [BROKEN, LEADS]) {
-        for (const check of tier) {
-          const rows = groups.filter((g) => g.check === check);
-          for (const g of rows.slice(0, CAP)) {
-            const every = g.widths.length === tested.length && tested.length > 1 ? '  [every width]' : '';
-            lines.push(`  ${tier === BROKEN ? 'BROKEN' : 'lead  '}  ${check}  ${spans(g.widths, tested)}${every}  ${g.sel}${g.cls ? `  .${g.cls.split(' ').slice(0, 4).join('.')}` : ''}${g.text ? `  "${g.text}"` : ''}  ${g.worst.detail} at ${g.at}`);
-          }
-          if (rows.length > CAP) lines.push(`  ${tier === BROKEN ? 'BROKEN' : 'lead  '}  ${check}  and ${rows.length - CAP} more elements`);
+      for (const check of [...BROKEN, ...LEADS]) {
+        const rows = groups.filter((g) => g.check === check);
+        for (const g of rows.slice(0, CAP)) {
+          const every = g.widths.length === tested.length && tested.length > 1 ? '  [every width]' : '';
+          lines.push(`  ${tierOf(check)}  ${check}  ${spans(g.widths, tested)}${every}  ${g.sel}${g.cls ? `  .${g.cls.split(' ').slice(0, 4).join('.')}` : ''}${g.text ? `  "${g.text}"` : ''}  ${g.worst.detail} at ${g.at}`);
         }
+        if (rows.length > CAP) lines.push(`  ${tierOf(check)}  ${check}  and ${rows.length - CAP} more elements`);
       }
       if (!groups.length && !notes.length) lines.push('  nothing measured');
     }
     return lines.length ? lines : [`no probe results stored for run "${run}"`];
   }
 
+  // A fix that wraps or moves an element changes its selector, so entries are
+  // matched by selector first and by their text second.
   function compare(a = 'before', b = 'after') {
     const before = grouped(a);
     const after = grouped(b);
-    const out = { resolved: [], remaining: [], added: [], notProbedAgain: [] };
-    for (const [route, { tested, groups }] of Object.entries(before)) {
-      if (!after[route]) {
+    const out = { pageScroll: [], resolved: [], remaining: [], added: [], notProbedAgain: [] };
+    const line = (route, g) => `${route}  ${tierOf(g.check)}  ${g.check}  ${g.sel}${g.text ? `  "${g.text}"` : ''}`;
+    for (const [route, was] of Object.entries(before)) {
+      const now = after[route];
+      if (!now) {
         out.notProbedAgain.push(route);
         continue;
       }
-      const then = new Map(after[route].groups.map((g) => [`${g.check}|${g.sel}`, g]));
-      for (const g of groups) {
-        const now = then.get(`${g.check}|${g.sel}`);
-        const line = `${route}  ${g.check}  ${g.sel}${g.text ? `  "${g.text}"` : ''}`;
-        if (!now) out.resolved.push(`${line}  was ${spans(g.widths, tested)}`);
-        else out.remaining.push(`${line}  was ${spans(g.widths, tested)}, now ${spans(now.widths, after[route].tested)}: ${now.worst.detail}`);
-        then.delete(`${g.check}|${g.sel}`);
+      const then = Object.fromEntries(was.scroll.map((x) => [x.key, x.px]));
+      const today = Object.fromEntries(now.scroll.map((x) => [x.key, x.px]));
+      for (const key of order(new Set([...Object.keys(then), ...Object.keys(today)]))) {
+        if ((then[key] || 0) !== (today[key] || 0)) out.pageScroll.push(`${route}  at ${key}: ${then[key] || 0}px sideways before, ${today[key] || 0}px after`);
       }
-      for (const g of then.values()) out.added.push(`${route}  ${g.check}  ${g.sel}${g.text ? `  "${g.text}"` : ''}  ${spans(g.widths, after[route].tested)}: ${g.worst.detail}`);
+      const left = new Set(now.groups);
+      const match = (g) => [...left].find((x) => x.check === g.check && x.sel === g.sel) || (g.text && [...left].find((x) => x.check === g.check && x.text === g.text));
+      for (const g of was.groups) {
+        const hit = match(g);
+        if (!hit) out.resolved.push(`${line(route, g)}  was ${spans(g.widths, was.tested)}`);
+        else {
+          left.delete(hit);
+          out.remaining.push(`${line(route, g)}  was ${spans(g.widths, was.tested)}, now ${spans(hit.widths, now.tested)}: ${hit.worst.detail}`);
+        }
+      }
+      for (const g of left) out.added.push(`${line(route, g)}  ${spans(g.widths, now.tested)}: ${g.worst.detail}`);
     }
-    for (const route of Object.keys(after)) {
-      if (!before[route]) for (const g of after[route].groups) out.added.push(`${route}  ${g.check}  ${g.sel}  ${spans(g.widths, after[route].tested)}: ${g.worst.detail}`);
+    for (const [route, now] of Object.entries(after)) {
+      if (!before[route]) for (const g of now.groups) out.added.push(`${line(route, g)}  ${spans(g.widths, now.tested)}: ${g.worst.detail}`);
     }
     return out;
   }

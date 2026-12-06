@@ -50,7 +50,7 @@ Then add the states a route hides behind one click, since they are the least tes
 
 Routes behind a sign-in need a session. Use the one the project documents for development, such as a seeded account or a bypass flag. Without one, audit the public routes and list the rest as not looked at. Never guess credentials, and never submit a form that writes data.
 
-Say in one message which routes and states the run covers, then carry on without waiting for an answer.
+Say which routes and states the run covers, then carry on without waiting for an answer.
 
 ## 3. Take the widths from the project's breakpoints
 
@@ -70,7 +70,7 @@ Then look, because the probe cannot see awkward. Capture the page one viewport a
 
 On an app with more routes than the run can look at, look at one route per layout at every width. Look at the rest at 320px, at the widest width and wherever the probe flagged something.
 
-Write each finding into `findings.js` in the output folder as you confirm it, with the widths it spans and the cause in the code. One cause is one finding, however many routes and widths it shows up on. [browsers.md](browsers.md#the-output-folder) holds the folder and the file format.
+Add each finding to `findings.js` in the output folder as you confirm it, with the widths it spans and the cause in the code. One cause is one finding, however many routes and widths it shows up on. [browsers.md](browsers.md#the-output-folder) holds the folder and the file format.
 
 ## 5. Capture the before screenshot while it is still broken
 
@@ -88,9 +88,13 @@ A fix repairs the layout at the failing widths and leaves every other width as i
 
 - `overflow-x: hidden` on the root or a page wrapper.
 - `display: none` on content or a control that the narrow layout has no room for.
-- A smaller font size, `zoom` or `transform: scale()` to make content fit.
+- Smaller body or control text, `zoom` or `transform: scale()` to make content fit. A display heading may step down the project's type scale at a narrow width.
 - `maximum-scale=1` or `user-scalable=no` in the viewport meta.
 - A new breakpoint at a device width, where the content did not ask for one.
+
+A fix that adds a scroll container follows **Hint at hidden content** in `better-layout`. Whether the new region is reachable by keyboard is `better-accessibility`'s to decide.
+
+Where a finding you left causes others, list those under it and fix only what does not depend on it. Two causes that one change fixes are one finding.
 
 Edit the working tree. Commit, push or open a pull request only when the request asked for it.
 
@@ -98,7 +102,7 @@ Edit the working tree. Commit, push or open a pull request only when the request
 
 A fix at 390px can break 1280px. After the fixes, probe every route a changed file renders, at every viewport, with `__viewportAudit.probe({ run: 'after' })`. Then read `__viewportAudit.compare()`.
 
-Everything under `added` is something a fix caused, so repair it or revert the fix. Everything under `remaining` is still failing. Look again at both ends of each band the fixes touched, since the probe cannot tell you a fix looks worse than what it replaced.
+`pageScroll` shows how far each route scrolled sideways before and after, and is the number to trust first. Everything under `remaining` is still failing. Check each entry under `added` against a screenshot. It is either something a fix broke, which you repair or revert, or an old entry whose element moved when the markup changed. Look again at both ends of each band the fixes touched, since the probe cannot tell you a fix looks worse than what it replaced.
 
 Run the project's type check, linter and build before the report.
 
@@ -132,8 +136,8 @@ Mark every fix `Not verified` in the final message. Write no report folder, sinc
 | A before screenshot taken after the fix was written | Revert the fix, capture, then apply it again |
 | `overflow-x: hidden` or `overflow: clip` added to `html`, `body` or a page wrapper | Remove it and fix the element the probe named |
 | `hidden` or `display: none` added at a narrow width | Give the content room to wrap or scroll |
-| A before and after pair at different viewports or scroll positions | Capture the after again from the finding's recorded viewport and marks |
-| `compare()` lists entries under `added` | A fix broke another width. Repair it or revert the fix |
+| A before and after pair at different viewports or with different elements marked | Capture the after again from the finding's recorded viewport and marks |
+| `compare()` shows a route under `pageScroll` that scrolls further than before | A fix broke another width. Repair it or revert the fix |
 | A screenshot taller than four times its width was used for the look | Capture one viewport at a time and scroll |
 | The same finding listed once per route | One finding per cause, with every route it shows up on |
 | A fix inside a shared component checked on one route | Probe every route that renders it |

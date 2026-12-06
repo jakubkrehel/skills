@@ -10,7 +10,7 @@
 | `offscreen` | A fixed layer, such as a dialog, holds content outside the viewport that no scroll reaches | `better-layout` | Never |
 | `vanished` | A band shows fewer navigation controls than the bands on both sides of it | `better-layout` | The band has another route to the same links |
 | `clipped` | A box hides part of the text inside it, with no ellipsis and no line clamp | `better-layout` | The box is a carousel or a collapsed panel |
-| `spill` | Text leaves a box that has a visible border or fill | `better-layout` | Never |
+| `spill` | Text leaves a box that has a visible border or fill, its own or the card around it | `better-layout` | Never |
 | `overlap` | Text or a control is drawn over other text or another control, or two fixed layers collide | `better-layout` | The overlap is designed, such as a badge on a button |
 | `distorted` | An image is drawn at a different aspect ratio from its source | `better-ui` | Never |
 
@@ -35,7 +35,9 @@ An `overflow` entry that says the root hides it means the page already carries `
 | `truncated` | Text sits behind an ellipsis or a line clamp | `better-layout` | Nothing leads to the full value |
 | `scrollers` | A box scrolls sideways inside the page | `better-layout` | Nothing shows there is more to scroll to |
 
-The digest tags an entry `[every width]` when it fails across the whole list. Such an entry is not caused by the viewport. An `overflow` at every width is still broken. A `targets` or `tinyText` entry at every width belongs in a review by its owner, so name it once in the final message and leave it.
+The digest tags an entry `[every width]` when it fails across the whole list. Such an entry is not caused by the viewport. Fix it anyway when it is broken or you can see it in a screenshot, such as a label wrapped inside a fixed-width button. A `targets` or `tinyText` entry at every width belongs in a review by its owner, so name it once in the final message and leave it.
+
+A landscape phone is listed with its height, such as `844×390`, and never joins a range of widths.
 
 The probe reads the page at rest, scrolled to the top. It cannot see anything behind a hover, inside a `canvas` or inside a cross-origin frame.
 

@@ -90,7 +90,7 @@
     const figure = (kind, src) => el('figure', { class: kind },
       el('figcaption', {}, kind === 'before' ? 'Before' : 'After', f.shot ? el('span', {}, f.shot) : null),
       el('div', { class: 'stage' }, src
-        ? el('img', { src, alt: `${kind === 'before' ? 'Before' : 'After'}: ${f.title}`, loading: 'lazy' })
+        ? el('img', { src, alt: `${kind === 'before' ? 'Before' : 'After'}: ${f.title}` })
         : el('div', { class: 'none' }, 'No screenshot')),
     );
     const shots = el('div', { class: 'shots' }, figure('before', f.before), f.after || f.status !== 'left' ? figure('after', f.after) : null);
