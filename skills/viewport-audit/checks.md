@@ -9,9 +9,9 @@
 | `overflow` | An element or its text runs past the viewport edge, and the page scrolls sideways | `better-layout` | The element is decoration that is meant to bleed |
 | `offscreen` | A fixed layer, such as a dialog, holds content outside the viewport that no scroll reaches | `better-layout` | Never |
 | `vanished` | A band shows fewer navigation controls than the bands on both sides of it | `better-layout` | The band has another route to the same links |
-| `clipped` | A box hides part of its own content, with no ellipsis and no line clamp | `better-layout` | The box is a carousel or a collapsed panel |
+| `clipped` | A box hides part of the text inside it, with no ellipsis and no line clamp | `better-layout` | The box is a carousel or a collapsed panel |
 | `spill` | Text leaves a box that has a visible border or fill | `better-layout` | Never |
-| `overlap` | Text or a control is drawn over other text or another control | `better-layout` | The overlap is designed, such as a badge on a button |
+| `overlap` | Text or a control is drawn over other text or another control, or two fixed layers collide | `better-layout` | The overlap is designed, such as a badge on a button |
 | `distorted` | An image is drawn at a different aspect ratio from its source | `better-ui` | Never |
 
 The `overflow` check names the deepest element that forces the width. Where it could not tell which child is responsible it names the parent, and the cause is one of its children.
@@ -32,7 +32,6 @@ An `overflow` entry that says the root hides it means the page already carries `
 | `covered` | Fixed and sticky bars take over 30% of the viewport height | `better-layout` | It happens on the landscape phone |
 | `targets` | A control is smaller than 24 by 24 CSS pixels | `better-accessibility` | The width is one a finger uses and no exception applies |
 | `tinyText` | Text renders below 12px | `better-typography` | The size came from a viewport unit or a narrow-width rule |
-| `cut` | Text is sliced by an ancestor that hides its overflow | `better-layout` | A person needs the hidden part |
 | `truncated` | Text sits behind an ellipsis or a line clamp | `better-layout` | Nothing leads to the full value |
 | `scrollers` | A box scrolls sideways inside the page | `better-layout` | Nothing shows there is more to scroll to |
 

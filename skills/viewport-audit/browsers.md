@@ -75,7 +75,8 @@ agent-browser eval "__viewportAudit.unmark()"
 ## Playwright
 
 ```js
-import { chromium } from 'playwright';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(`${process.cwd()}/`)('playwright');
 
 const browser = await chromium.launch();
 const context = await browser.newContext({ reducedMotion: 'no-preference' });
@@ -102,7 +103,7 @@ console.log((await page.evaluate((run) => __viewportAudit.digest(run), RUN)).joi
 
 Keep one page for the whole run, since the stored results live in its `sessionStorage`. For evidence, open a second context with `deviceScaleFactor: 2` and the same init script.
 
-Write the script to the system temp directory, never into the project.
+Write the script to the system temp directory, never into the project, and run it from the project root. The `createRequire` line resolves the project's own Playwright from there.
 
 ## A browser MCP server
 

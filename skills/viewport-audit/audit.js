@@ -8,7 +8,7 @@
   const KEY = '__viewportAudit';
   const CAP = 6;
   const BROKEN = ['overflow', 'offscreen', 'vanished', 'clipped', 'spill', 'overlap', 'distorted'];
-  const LEADS = ['wrapped', 'squeezed', 'orphan', 'longLines', 'lopsided', 'stretched', 'upscaled', 'covered', 'targets', 'tinyText', 'cut', 'truncated', 'scrollers'];
+  const LEADS = ['wrapped', 'squeezed', 'orphan', 'longLines', 'lopsided', 'stretched', 'upscaled', 'covered', 'targets', 'tinyText', 'truncated', 'scrollers'];
   const CONTROLS = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="switch"], [role="checkbox"]';
 
   const round = Math.round;
@@ -48,6 +48,20 @@
     const tops = [];
     for (const r of rects) if (!tops.some((t) => Math.abs(t - r.top) < r.height / 2)) tops.push(r.top);
     return tops.length;
+  }
+
+  // How far rendered text runs past the box that hides it, on one axis.
+  function textPast(el, axis) {
+    const b = el.getBoundingClientRect();
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    let past = 0;
+    for (let n = walker.nextNode(), i = 0; n && i < 400; n = walker.nextNode(), i++) {
+      if (!n.nodeValue.trim() || !visible(n.parentElement)) continue;
+      range.selectNodeContents(n);
+      for (const r of range.getClientRects()) past = Math.max(past, axis === 'x' ? Math.max(r.right - b.right, b.left - r.left) : r.bottom - b.bottom);
+    }
+    return round(past);
   }
 
   const stableId = (id) => id && !/[:\s]|^\d|radix|headlessui|react-aria/.test(id) && document.querySelectorAll(`#${CSS.escape(id)}`).length === 1;
@@ -150,17 +164,10 @@
 
       // overflow: sticks out of the viewport with nothing confining it
       const rects = text ? lineRects(el) : [];
-      const inkRight = Math.max(r.right, ...rects.map((lr) => lr.right));
+      const inkRight = Math.max(r.right, ...rects.map((lr) => lr.right)) + scrollX;
       const scrollsPage = pageOverflow > 1 && !masked;
-      if (!isFixed && !box && inkRight > vw + 1 && (r.left < vw || scrollsPage) && !['html', 'body'].includes(tag)) culprits.set(el, inkRight - vw);
-      if (!isFixed && !box && r.left < -1 && r.right > 0 && text) add('overflow', item(el, `${round(-r.left)}px past the left edge, unreachable by scrolling`, -r.left));
-
-      // cut: text sliced by an ancestor that hides its overflow
-      if (box && box.how === 'clip' && text) {
-        const b = box.el.getBoundingClientRect();
-        const lost = Math.max(r.right - b.right, b.left - r.left);
-        if (lost > 8 && r.left < b.right && r.right > b.left) add('cut', item(el, `${round(lost)}px hidden by ${selector(box.el)}`, lost));
-      }
+      if (!isFixed && !box && inkRight > vw + 1 && (r.left + scrollX < vw || scrollsPage) && !['html', 'body'].includes(tag)) culprits.set(el, inkRight - vw);
+      if (!isFixed && !box && r.left + scrollX < -1 && r.right + scrollX > 0 && text) add('overflow', item(el, `${round(-r.left - scrollX)}px past the left edge, unreachable by scrolling`, -r.left - scrollX));
 
       // scrollers: content that scrolls sideways inside its own box
       if (scrolls(s.overflowX) && el.scrollWidth > el.clientWidth + 1) add('scrollers', item(el, `scrolls ${el.scrollWidth - el.clientWidth}px sideways`, el.scrollWidth - el.clientWidth));
@@ -171,13 +178,15 @@
         const overY = el.scrollHeight - el.clientHeight;
         const lineHeight = parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.2;
         if (clips(s.overflowX) && overX > 1 && el.innerText && el.innerText.trim()) {
+          const past = textPast(el, 'x');
           if (s.textOverflow === 'ellipsis') add('truncated', item(el, `${overX}px of text behind an ellipsis`, overX));
-          else if (text) add('clipped', item(el, `${overX}px of text clipped on the inline axis`, overX));
+          else if (past > 2) add('clipped', item(el, `${past}px of text clipped at the side`, past));
         }
         if (clips(s.overflowY) && overY > Math.max(3, lineHeight * 0.25) && el.innerText && el.innerText.trim()) {
           const clamp = s.webkitLineClamp && s.webkitLineClamp !== 'none';
+          const past = clamp ? 0 : textPast(el, 'y');
           if (clamp) add('truncated', item(el, `clamped to ${s.webkitLineClamp} lines`, overY));
-          else add('clipped', item(el, `${overY}px of content clipped at the bottom`, overY));
+          else if (past > 2) add('clipped', item(el, `${past}px of text clipped at the bottom`, past));
         }
       }
 
@@ -190,7 +199,7 @@
             textBounds.right = Math.max(textBounds.right, lr.right);
           }
         }
-        if (!fixed) inks.push({ el, rects, label: tag === 'label' });
+        if (!fixed || isFixed) inks.push({ el, rects, label: tag === 'label', layer: isFixed ? fixed : null });
 
         const fontSize = parseFloat(s.fontSize);
         const lines = lineCount(rects);
@@ -209,7 +218,7 @@
         if (buttonLike && lines > 1) add('wrapped', item(el, `label wraps to ${lines} lines`, lines));
 
         // squeezed: a column too narrow for its words
-        if (lines >= 3 && words >= 3 && (words / lines <= 1.5 || text.length / lines < 12)) add('squeezed', item(el, `${lines} lines for ${words} words`, lines));
+        if (!buttonLike && lines >= 3 && words >= 3 && (words / lines <= 1.5 || text.length / lines < 12)) add('squeezed', item(el, `${lines} lines for ${words} words`, lines));
 
         // longLines: measure far past the readable range
         if (text.length >= 200 && lines >= 2) {
@@ -236,7 +245,7 @@
         }
         if (!inline && !labelled && !extended) add('targets', item(el, `${round(r.width)}×${round(r.height)}px target`, 24 - Math.min(r.width, r.height)));
       }
-      if (control && !['a', 'summary'].includes(tag)) inks.push({ el, rects: [r], control: true });
+      if (control && !['a', 'summary'].includes(tag) && (!fixed || isFixed)) inks.push({ el, rects: [r], control: true, layer: isFixed ? fixed : null });
 
       // stretched: a control far wider than anything it could hold
       if (el.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, button, [role="button"]') && r.width > 800) add('stretched', item(el, `${round(r.width)}px wide control`, r.width));
@@ -299,6 +308,9 @@
     for (const el of all) {
       const fixed = fixedRoot(el, fixedRoots);
       if (!fixed || css(fixed).position !== 'fixed') continue;
+      // A layer parked wholly off screen is a closed drawer, not lost content.
+      const f = fixed.getBoundingClientRect();
+      if (Math.min(f.right, vw) - Math.max(f.left, 0) < 2 || Math.min(f.bottom, vh) - Math.max(f.top, 0) < 2) continue;
       if (!directText(el) && !el.matches(CONTROLS)) continue;
       const r = el.getBoundingClientRect();
       const out = Math.max(r.right - vw, -r.left, r.bottom - vh, -r.top);
@@ -339,6 +351,8 @@
         const B = inks[flat[b].i];
         if (A === B || A.el.contains(B.el) || B.el.contains(A.el)) continue;
         if ((A.label && B.control) || (B.label && A.control)) continue;
+        // A fixed layer over the page is by design. Two fixed layers colliding is not.
+        if (!A.layer !== !B.layer) continue;
         const ra = flat[a].r;
         const rb = flat[b].r;
         const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
@@ -452,13 +466,23 @@
       });
       routes[route] = { tested, groups: [...groups.values()], notes: [...notes].map(([note, widths]) => ({ note, widths })) };
     }
+    // An opened state repeats the page beneath it. Keep only what the state adds.
+    for (const [route, entry] of Object.entries(routes)) {
+      const base = routes[route.replace(/ \[[^\]]*\]$/, '')];
+      if (!base || base === entry) continue;
+      const known = new Set(base.groups.map((g) => `${g.check}|${g.sel}`));
+      const own = entry.groups.filter((g) => !known.has(`${g.check}|${g.sel}`));
+      entry.shared = entry.groups.length - own.length;
+      entry.groups = own;
+      entry.notes = [];
+    }
     return routes;
   }
 
   function digest(run = 'before') {
     const lines = [];
-    for (const [route, { tested, groups, notes }] of Object.entries(grouped(run))) {
-      lines.push(`${route}  (${tested.length} widths, ${tested[0]}–${tested[tested.length - 1]})`);
+    for (const [route, { tested, groups, notes, shared }] of Object.entries(grouped(run))) {
+      lines.push(`${route}  (${tested.length} width${tested.length === 1 ? '' : 's'}, ${tested[0]}–${tested[tested.length - 1]})${shared ? `  plus ${shared} already listed for the page beneath` : ''}`);
       for (const { note, widths } of notes) lines.push(`  note  ${spans(widths, tested)}  ${note}`);
       for (const tier of [BROKEN, LEADS]) {
         for (const check of tier) {

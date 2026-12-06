@@ -1,0 +1,100 @@
+// Fixtures for skills/viewport-audit/audit.js. Each one renders a small page at
+// one width and names the checks the probe must and must not raise.
+// Needs Playwright, so it is skipped where that is not installed:
+//   node --test scripts/viewport-audit.test.mjs
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { dirname, resolve } from "node:path";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const AUDIT = resolve(repo, "skills/viewport-audit/audit.js");
+
+let chromium;
+try {
+  ({ chromium } = createRequire(import.meta.url)("playwright"));
+} catch {
+  chromium = null;
+}
+
+const base = (body, head = '') => `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui}${head}</style></head><body>${body}</body></html>`;
+const cases = [
+  { name: 'clean page', w: 320, html: base('<main style="padding:16px"><h1>Hello</h1><p>Some text that wraps fine on a narrow screen without any trouble at all.</p><button style="height:40px;padding:0 16px">Save</button></main>'), none: true },
+  { name: 'fixed width box', w: 320, html: base('<div id="x" style="width:480px;background:#eee">wide</div>'), yes: { overflow: '#x' } },
+  { name: 'nowrap heading ink', w: 320, html: base('<h1 id="x" style="white-space:nowrap;font-size:48px">Get paid without paperwork</h1>'), yes: { overflow: '#x' } },
+  { name: 'stretched ancestor names the table', w: 320, html: base('<div style="display:flex"><div style="flex:1"><div style="padding:16px"><h2>Title</h2><div><table id="t"><tr><td style="white-space:nowrap">aaaaaaaaaaaaaaaaaaaa</td><td style="white-space:nowrap">bbbbbbbbbbbbbbbbbbbbbbbb</td><td style="white-space:nowrap">cccccccccccccccccccccc</td></tr></table></div></div></div></div>'), yes: { overflow: '#t' } },
+  { name: 'scroll container is not overflow', w: 320, html: base('<div id="s" style="overflow-x:auto"><table style="min-width:700px"><tr><td>a</td></tr></table></div>'), yes: { scrollers: '#s' }, no: ['overflow'] },
+  { name: 'masked by root overflow hidden', w: 320, html: base('<div id="x" style="width:500px;background:#eee">This text is cut off by the root and cannot be reached</div>', 'html,body{overflow-x:hidden}'), yes: { overflow: '#x' }, detail: /hidden by overflow on the root/ },
+  { name: 'decorative clipped blob is quiet', w: 320, html: base('<section style="position:relative;overflow:hidden;height:300px"><div style="position:absolute;width:900px;height:900px;left:-200px;background:radial-gradient(red,transparent);filter:blur(40px)"></div><h1>Title</h1></section>'), none: true },
+  { name: 'off-canvas drawer clipped by root is quiet', w: 320, html: base('<nav style="position:fixed;top:0;right:0;width:280px;height:100%;transform:translateX(100%);background:#fff"><a href="#">Link</a></nav><p>Body</p>', 'body{overflow-x:hidden}'), no: ['overflow', 'offscreen'] },
+  { name: 'dialog wider than viewport', w: 375, html: base('<div id="o" style="position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.4)"><div style="width:560px;background:#fff;padding:24px"><h2>Talk to sales</h2><button>Send message</button></div></div>'), yes: { offscreen: '#o' } },
+  { name: 'dialog taller than viewport, no scroll', w: 844, h: 390, html: base('<div id="o" style="position:fixed;inset:0;display:grid;place-items:center"><div style="width:400px;height:700px;background:#eee;padding:24px;display:flex;flex-direction:column;justify-content:space-between"><h2>Title</h2><button>Send</button></div></div>'), yes: { offscreen: '#o' } },
+  { name: 'dialog that scrolls is fine', w: 844, h: 390, html: base('<div style="position:fixed;inset:0;overflow-y:auto"><div style="width:400px;height:700px;margin:auto;background:#eee;padding:24px;display:flex;flex-direction:column;justify-content:space-between"><h2>Title</h2><button style="height:40px">Send</button></div></div>'), no: ['offscreen'] },
+  { name: 'fixed height clips text', w: 320, html: base('<p id="x" style="height:40px;overflow:hidden;width:200px">For agencies with many clients and an accountant who needs access to everything.</p>'), yes: { clipped: '#x' } },
+  { name: 'ellipsis is truncated not clipped', w: 320, html: base('<p id="x" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:200px">For agencies with many clients and an accountant.</p>'), yes: { truncated: '#x' }, no: ['clipped'] },
+  { name: 'line clamp is truncated not clipped', w: 320, html: base('<p id="x" style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:200px">For agencies with many clients and an accountant who needs access to everything in it.</p>'), yes: { truncated: '#x' }, no: ['clipped'] },
+  { name: 'sr-only is ignored', w: 320, html: base('<a href="#main" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Skip to content</a><p>Body</p>'), none: true },
+  { name: 'text spills a fixed-height button', w: 320, html: base('<button id="x" style="height:40px;width:90px;border:1px solid;background:#06f;color:#fff;padding:0">Start your 14-day free trial today</button>'), yes: { spill: '#x', wrapped: '#x' } },
+  { name: 'tight leading heading is not spill', w: 800, html: base('<h1 style="font-size:72px;line-height:1;background:#eee">Tight heading</h1>'), no: ['spill'] },
+  { name: 'overlapping text', w: 320, html: base('<div style="position:relative;height:60px"><span id="a">€48,290.00 outstanding</span><span id="b" style="position:absolute;left:40px;top:0">€6,115.50 overdue</span></div>'), yes: { overlap: '#a' } },
+  { name: 'badge on avatar and text on image are not overlap', w: 320, html: base('<div style="position:relative;width:200px"><img alt="" width="200" height="100" src="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22100%22/>"><h2 style="position:absolute;left:8px;bottom:8px;margin:0">Caption</h2></div>'), no: ['overlap'] },
+  { name: 'floating label over input is not overlap', w: 320, html: base('<div style="position:relative"><label for="i" style="position:absolute;left:12px;top:10px">Email</label><input id="i" style="height:44px;width:240px"></div>'), no: ['overlap'] },
+  { name: 'sticky header does not overlap content', w: 320, html: base('<header style="position:sticky;top:0;background:#fff;height:56px"><a href="#" style="display:inline-block;padding:16px">Home</a></header><p style="margin-top:-20px">Content tucked under</p>'), no: ['overlap'] },
+  { name: 'distorted image', w: 320, html: base('<img id="x" alt="" style="width:300px;height:300px" src="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22300%22><rect width=%22600%22 height=%22300%22 fill=%22red%22/></svg>">'), yes: { distorted: '#x' } },
+  { name: 'object-fit cover is not distorted', w: 320, html: base('<img alt="" style="width:300px;height:300px;object-fit:cover" src="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22300%22/>">'), no: ['distorted'] },
+  { name: 'small target', w: 320, html: base('<p>Filters</p><button id="x" style="height:18px;width:18px;padding:0;border:0;margin:20px">x</button>'), yes: { targets: '#x' } },
+  { name: 'small target extended by pseudo element', w: 320, html: base('<p>Filters</p><button id="x" style="position:relative;height:18px;width:18px;padding:0;border:0;margin:30px">x</button>', '#x::after{content:"";position:absolute;inset:-13px}'), no: ['targets'] },
+  { name: 'inline link in a sentence is not a target', w: 320, html: base('<p>Read the <a href="#">terms</a> before you continue.</p>'), no: ['targets'] },
+  { name: 'checkbox in label is not a target', w: 320, html: base('<label style="display:flex;gap:8px;padding:12px"><input type="checkbox"> Remember me</label>'), no: ['targets'] },
+  { name: 'long lines', w: 1920, html: base('<p id="x" style="padding:0 16px">' + 'Most studios set their payment terms once and never think about them again. '.repeat(12) + '</p>'), yes: { longLines: '#x' } },
+  { name: 'capped measure is quiet', w: 1920, html: base('<p style="max-width:65ch;margin:auto">' + 'Most studios set their payment terms once and never think about them again. '.repeat(12) + '</p>'), no: ['longLines', 'lopsided'] },
+  { name: 'squeezed column', w: 320, html: base('<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px"><p id="x">Turn a tracked project into a branded invoice</p><p>b</p><p>c</p><p>d</p></div>'), yes: { squeezed: '#x' } },
+  { name: 'orphan in grid', w: 800, html: base('<div id="g" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' + '<div style="height:80px;background:#eee">card</div>'.repeat(7) + '</div>'), yes: { orphan: '#g' } },
+  { name: 'full grid and centered flex row are not orphans', w: 800, html: base('<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' + '<div style="height:80px;background:#eee">card</div>'.repeat(6) + '</div><ul style="list-style:none;padding:0"><li style="display:flex;align-items:center;gap:8px"><div style="width:32px;height:32px;background:#ccc"></div><div><b>Name</b><br>detail</div><span>€12</span></li></ul>'), no: ['orphan'] },
+  { name: 'nav wraps to two rows', w: 500, html: base('<header><nav id="n" style="display:flex;flex-wrap:wrap;gap:24px">' + '<a href="#" style="padding:8px 0">Navigation item</a>'.repeat(6) + '</nav></header>'), yes: { wrapped: '#n' } },
+  { name: 'lopsided wide page', w: 1920, html: base('<main style="max-width:640px;padding:24px"><h1>Settings</h1><p>Company name and other fields live here on the left.</p></main>'), yes: { lopsided: 'body' } },
+  { name: 'centered page is not lopsided', w: 1920, html: base('<main style="max-width:640px;margin:auto;padding:24px"><h1>Settings</h1><p>Company name and other fields live here.</p></main>'), no: ['lopsided'] },
+  { name: 'stretched input', w: 1920, html: base('<form style="padding:24px"><input id="x" style="width:100%;height:40px"></form>'), yes: { stretched: '#x' } },
+  { name: 'sticky bars cover landscape phone', w: 844, h: 390, html: base('<header id="h" style="position:sticky;top:0;height:96px;background:#eee">Header</header><p style="height:2000px">Body</p><div style="position:fixed;bottom:0;left:0;right:0;height:80px;background:#ddd">Cookie bar</div>'), yes: { covered: 'body' } },
+  { name: 'tiny vw text', w: 320, html: base('<p id="x" style="font-size:2.5vw">Fine print that shrinks with the viewport</p>'), yes: { tinyText: '#x' } },
+  { name: 'upscaled raster', w: 1200, html: base('<img id="x" alt="" style="width:100%" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAAAyCAIAAAAlV+npAAAAa0lEQVR4nO3QQQkAMAzAwHqqfwcTNQv7hcFBBISbs6vHJj/4KFiwYOXBggUrDxYsWHmwYMHKgwULVh4sWLDyYMGClQcLFqw8WLBg5cGCBSsPFixYebBgwcqDBQtWHixYsPJgwYKVBwsWrLwLYJBZ6t/n/e8AAAAASUVORK5CYII=">'), yes: { upscaled: '#x' } },
+  { name: 'no viewport meta', w: 320, html: '<!doctype html><html><body><p>hi</p></body></html>', note: /no viewport meta/ },
+  { name: 'zoom blocked', w: 320, html: '<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"></head><body><p>hi</p></body></html>', note: /blocks zoom/ },
+  { name: 'rtl page is not flagged', w: 320, html: base('<main dir="rtl" style="padding:16px"><h1>مرحبا</h1><p>نص عربي يلتف بشكل طبيعي على شاشة ضيقة دون أي مشكلة على الإطلاق.</p></main>'), none: true },
+  { name: 'horizontal carousel with snap is a scroller', w: 320, html: base('<div id="c" style="display:flex;gap:12px;overflow-x:auto;padding:0 16px">' + '<div style="flex:0 0 260px;height:120px;background:#eee">Card title</div>'.repeat(5) + '</div>'), yes: { scrollers: '#c' }, no: ['overflow', 'cut'] },
+  { name: 'select and inputs at normal size are quiet', w: 320, html: base('<form style="padding:16px;display:grid;gap:12px"><label>Name<input style="display:block;width:100%;height:40px"></label><label>Plan<select style="display:block;width:100%;height:40px"><option>Studio plan with a long name</option></select></label><button style="height:44px">Save changes</button></form>'), none: true },
+];
+
+let browser;
+before(async () => {
+  if (chromium) browser = await chromium.launch();
+});
+after(async () => {
+  if (browser) await browser.close();
+});
+
+async function probe(c) {
+  const context = await browser.newContext({ viewport: { width: c.w, height: c.h ?? 844 } });
+  await context.addInitScript({ path: AUDIT });
+  const page = await context.newPage();
+  await page.route("http://fixture.test/**", (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: c.html }));
+  await page.goto("http://fixture.test/");
+  await page.evaluate(() => __viewportAudit.settle());
+  const result = await page.evaluate(() => __viewportAudit.probe());
+  await context.close();
+  return result;
+}
+
+for (const c of cases) {
+  test(c.name, { skip: chromium ? false : "Playwright is not installed" }, async () => {
+    const p = await probe(c);
+    if (c.none) assert.deepEqual({ found: p.found, notes: p.notes }, { found: {}, notes: [] });
+    for (const [check, sel] of Object.entries(c.yes ?? {})) {
+      assert.ok((p.found[check] ?? []).some((line) => line.startsWith(sel)), `expected ${check} on ${sel}, got ${JSON.stringify(p.found)}`);
+    }
+    for (const check of c.no ?? []) assert.equal(p.found[check], undefined, `unexpected ${check}`);
+    if (c.detail) assert.match(JSON.stringify(p.found), c.detail);
+    if (c.note) assert.ok(p.notes.some((n) => c.note.test(n)), `note missing, got ${p.notes}`);
+  });
+}
