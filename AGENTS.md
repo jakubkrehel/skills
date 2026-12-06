@@ -2,4 +2,4 @@
 
 A collection of agent skills for product interfaces, one per directory under `skills/`.
 
-Run `node scripts/lint.mjs --base origin/main` and `node --test scripts/` before you finish.
+Run `node scripts/lint.mjs --base origin/main` and `node --test scripts/lint.test.mjs` before you finish.
