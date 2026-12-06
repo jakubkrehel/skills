@@ -12,7 +12,7 @@ It owns the sweep, the evidence and the report. The rule behind each fix belongs
 
 ## Seen at a width, not predicted
 
-A finding is something measured or seen in the rendered page at a named width. Reading `w-[480px]` in the source is a reason to look at 320px, never a finding.
+With a browser, a finding is something measured or seen in the rendered page at a named width. Reading `w-[480px]` in the source is a reason to look at 320px, never a finding.
 
 **Broken** means a person cannot read or reach something. It runs off the edge, is clipped, sits under other content or disappears between two breakpoints.
 
@@ -92,7 +92,7 @@ A fix repairs the layout at the failing widths and leaves every other width as i
 - `maximum-scale=1` or `user-scalable=no` in the viewport meta.
 - A new breakpoint at a device width, where the content did not ask for one.
 
-A fix that adds a scroll container follows **Hint at hidden content** in `better-layout`. Whether the new region is reachable by keyboard is `better-accessibility`'s to decide.
+A fix that adds a scroll container follows **Hint at hidden content** in `better-layout`. `better-accessibility` says what the container needs for the keyboard to scroll it.
 
 Where a finding you left causes others, list those under it and fix only what does not depend on it. Two causes that one change fixes are one finding.
 
@@ -122,17 +122,17 @@ End with one message, in this order:
 
 ## Without a browser, fix only what the source proves
 
-With no browser there are no screenshots, so say that first and say which browsers you tried.
+With no browser there are no screenshots, so the run changes shape. Say that first, and say which browsers you tried.
 
-Read each route's markup and styles against the detection tables in `better-layout` and `better-typography`. Fix only what the declared values make certain at a supported width, such as a fixed width wider than 320px with nothing that lets it shrink. Report everything else as a lead to check by hand, with the width to check it at.
+The route list, **Repair, never redesign** and **Fix the cause where it lives** still apply. The probe, the look, the evidence and the report folder do not. [no-browser.md](no-browser.md) holds what replaces them. It covers the widths to reason about, the source patterns to search for and the line between a certain finding and a lead.
 
-Mark every fix `Not verified` in the final message. Write no report folder, since a report with no screenshots proves nothing.
+Fix only what the declared values make certain at one of those widths. Report everything else as a lead to check by hand, with the route and the width to check it at. Say once in the final message that no fix was seen in a rendered page.
 
 ## Before you finish
 
 | Pattern | Fix |
 | --- | --- |
-| A finding whose only evidence is a line of source | Load the route at that width and look, or drop it |
+| A finding whose only evidence is a line of source, in a run that had a browser | Load the route at that width and look, or drop it |
 | A before screenshot taken after the fix was written | Revert the fix, capture, then apply it again |
 | `overflow-x: hidden` or `overflow: clip` added to `html`, `body` or a page wrapper | Remove it and fix the element the probe named |
 | `hidden` or `display: none` added at a narrow width | Give the content room to wrap or scroll |
