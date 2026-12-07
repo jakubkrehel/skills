@@ -134,45 +134,30 @@ Break where the layout stops fitting, not at `768px` because a preset says so. T
 
 A query styles only descendants of the container, never the container itself. `container-type: inline-size` adds size containment, so the container no longer takes its width from its content. A shrink-to-fit container such as a flex item with no width, an inline-block or an absolutely positioned box collapses to zero.
 
-## Keep fixed-size items from shrinking
+## Say which children shrink
 
 ```html
-<!-- Good: the avatar keeps its size -->
+<!-- Good: the avatar keeps its size, and the name shrinks and truncates -->
 <div class="flex items-center gap-2">
   <img class="size-8 shrink-0 rounded-full" src="…" alt="">
-  <span class="min-w-0">A very long display name</span>
+  <span class="min-w-0 truncate">A very long display name</span>
 </div>
 
-<!-- Bad: a tight row squashes the circle into a capsule -->
+<!-- Bad: the name refuses to shrink, so the row overflows or squashes the avatar into a capsule -->
 <div class="flex items-center gap-2">
   <img class="size-8 rounded-full" src="…" alt="">
-  <span>A very long display name</span>
+  <span class="truncate">A very long display name</span>
 </div>
 ```
 
 ```css
-.row { display: flex; align-items: center; gap: 8px; }
+/* Good: the same row, and a track that can shrink below a long word or a wide table */
 .avatar { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; }
 .name { min-width: 0; }
-```
-
-## Let long content shrink
-
-```css
-/* Good */
 .grid { grid-template-columns: minmax(0, 1fr); }
-.flex-child { min-width: 0; }
 
-/* Bad: a long word or a wide table overflows the viewport */
+/* Bad: the track grows to its content and overflows the viewport */
 .grid { grid-template-columns: 1fr; }
-```
-
-```html
-<!-- Good: the text child can shrink, then wrap or truncate -->
-<div class="flex items-center gap-2">
-  <img class="size-8 shrink-0 rounded-full" src="…" alt="">
-  <p class="min-w-0">https://example.com/a-very-long-path</p>
-</div>
 ```
 
 ## Plan for growth and clipping
