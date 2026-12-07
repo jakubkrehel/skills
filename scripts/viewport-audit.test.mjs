@@ -1,6 +1,7 @@
 // Fixtures for skills/viewport-audit/audit.js. Each one renders a small page at
 // one width and names the checks the probe must and must not raise.
-// Needs Playwright, so it is skipped where that is not installed:
+// Needs Playwright, so it is skipped where that is not installed. The
+// viewport-audit workflow installs it and runs this file:
 //   node --test scripts/viewport-audit.test.mjs
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -62,7 +63,7 @@ const cases = [
   { name: 'no viewport meta', w: 320, html: '<!doctype html><html><body><p>hi</p></body></html>', note: /no viewport meta/ },
   { name: 'zoom blocked', w: 320, html: '<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"></head><body><p>hi</p></body></html>', note: /blocks zoom/ },
   { name: 'rtl page is not flagged', w: 320, html: base('<main dir="rtl" style="padding:16px"><h1>مرحبا</h1><p>نص عربي يلتف بشكل طبيعي على شاشة ضيقة دون أي مشكلة على الإطلاق.</p></main>'), none: true },
-  { name: 'horizontal carousel with snap is a scroller', w: 320, html: base('<div id="c" style="display:flex;gap:12px;overflow-x:auto;padding:0 16px">' + '<div style="flex:0 0 260px;height:120px;background:#eee">Card title</div>'.repeat(5) + '</div>'), yes: { scrollers: '#c' }, no: ['overflow', 'cut'] },
+  { name: 'horizontal carousel with snap is a scroller', w: 320, html: base('<div id="c" style="display:flex;gap:12px;overflow-x:auto;padding:0 16px">' + '<div style="flex:0 0 260px;height:120px;background:#eee">Card title</div>'.repeat(5) + '</div>'), yes: { scrollers: '#c' }, no: ['overflow', 'clipped'] },
   { name: 'select and inputs at normal size are quiet', w: 320, html: base('<form style="padding:16px;display:grid;gap:12px"><label>Name<input style="display:block;width:100%;height:40px"></label><label>Plan<select style="display:block;width:100%;height:40px"><option>Studio plan with a long name</option></select></label><button style="height:44px">Save changes</button></form>'), none: true },
   { name: 'text leaves a bordered card through a child', w: 800, html: base('<div style="display:flex;gap:8px"><div id="c" style="border:1px solid #ccc;width:150px;padding:8px"><div><span style="white-space:nowrap">€112,804.25 outstanding today</span></div></div><div style="border:1px solid #ccc;width:150px;padding:8px">ok</div></div>'), yes: { spill: '#c' } },
   { name: 'text inside its own scroller is not overflow', w: 1920, html: base('<main style="max-width:700px;margin:auto"><p>Intro paragraph that is short.</p><pre id="p" style="overflow-x:auto">' + 'curl https://api.example.com/v1/invoices -d customer=cus_123 '.repeat(8) + '</pre></main>'), yes: { scrollers: '#p' }, no: ['overflow', 'lopsided', 'spill'] },
@@ -86,21 +87,34 @@ after(async () => {
   if (browser) await browser.close();
 });
 
-async function probe(c) {
-  const context = await browser.newContext({ viewport: { width: c.w, height: c.h ?? 844 } });
+const skip = chromium ? false : "Playwright is not installed";
+
+async function open(html, width, height = 844) {
+  const context = await browser.newContext({ viewport: { width, height } });
   await context.addInitScript({ path: AUDIT });
   const page = await context.newPage();
-  await page.route("http://fixture.test/**", (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: c.html }));
-  await page.goto("http://fixture.test/");
-  await page.evaluate(() => __viewportAudit.settle());
-  const result = await page.evaluate(() => __viewportAudit.probe());
-  await context.close();
-  return result;
+  let body = html;
+  await page.route("http://fixture.test/**", (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body }));
+  const load = async (next = body) => {
+    body = next;
+    await page.goto("http://fixture.test/");
+    await page.evaluate(() => __viewportAudit.settle());
+  };
+  await load();
+  return { page, load, close: () => context.close() };
 }
 
+// A name no fixture raises is a typo, and ruling it out would always pass.
+test("every check a fixture rules out is one another fixture raises", () => {
+  const raised = new Set(cases.flatMap((c) => Object.keys(c.yes ?? {})));
+  assert.deepEqual(cases.flatMap((c) => c.no ?? []).filter((check) => !raised.has(check)), []);
+});
+
 for (const c of cases) {
-  test(c.name, { skip: chromium ? false : "Playwright is not installed" }, async () => {
-    const p = await probe(c);
+  test(c.name, { skip }, async () => {
+    const { page, close } = await open(c.html, c.w, c.h);
+    const p = await page.evaluate(() => __viewportAudit.probe());
+    await close();
     if (c.none) assert.deepEqual({ found: p.found, notes: p.notes }, { found: {}, notes: [] });
     for (const [check, sel] of Object.entries(c.yes ?? {})) {
       assert.ok((p.found[check] ?? []).some((line) => line.startsWith(sel)), `expected ${check} on ${sel}, got ${JSON.stringify(p.found)}`);
@@ -110,3 +124,64 @@ for (const c of cases) {
     if (c.note) assert.ok(p.notes.some((n) => c.note.test(n)), `note missing, got ${p.notes}`);
   });
 }
+
+test("breakpoints read media queries in every syntax", { skip }, async () => {
+  const queries = "@media (min-width: 48rem){p{color:red}} @media (max-width: 1023px){p{color:red}} @media (400px <= width <= 700px){p{color:red}} @media (width < 1280px){p{color:red}} @media (max-device-width: 480px){p{color:red}}";
+  const { page, close } = await open(base("<p>Body</p>", `html{font-size:10px}${queries}`), 320);
+  const found = await page.evaluate(() => __viewportAudit.breakpoints());
+  await close();
+  // 48rem is 768px whatever the root font size, and a device width is no breakpoint.
+  assert.deepEqual(found.breakpoints, [400, 701, 768, 1024, 1280]);
+  assert.deepEqual(found.viewports.map(([w]) => w), [320, 390, 399, 400, 700, 701, 767, 768, 1023, 1024, 1279, 1280, 1920, 844]);
+  assert.deepEqual(found.viewports.at(-1), [844, 390]);
+});
+
+test("digest and compare follow a finding across widths and runs", { skip }, async () => {
+  const broken = base('<table id="t" style="min-width:720px"><tr><td>Plan</td><td>Price</td></tr></table>');
+  const fixed = base('<div id="s" style="overflow-x:auto"><table id="t" style="min-width:720px"><tr><td>Plan</td><td>Price</td></tr></table></div>');
+  const { page, load, close } = await open(broken, 320);
+  const sweep = async (run, html) => {
+    for (const width of [320, 390, 800]) {
+      await page.setViewportSize({ width, height: 844 });
+      await load(html);
+      await page.evaluate((run) => __viewportAudit.probe({ run }), run);
+    }
+  };
+  await sweep("before", broken);
+  const digest = await page.evaluate(() => __viewportAudit.digest());
+  assert.match(digest[0], /3 viewports: 320 390 800/);
+  assert.ok(digest.some((line) => /BROKEN\s+overflow\s+320–390\s+#t/.test(line)), digest.join("\n"));
+
+  await sweep("after", fixed);
+  const compared = await page.evaluate(() => __viewportAudit.compare());
+  await close();
+  assert.match(compared.pageScroll[0], /^2 viewports scrolled sideways before/);
+  assert.equal(compared.resolved.length, 1);
+  assert.match(compared.resolved[0], /overflow\s+#t/);
+  assert.deepEqual(compared.remaining, []);
+  assert.equal(compared.added.length, 1);
+  assert.match(compared.added[0], /scrollers\s+#s/);
+});
+
+test("the probe leaves the markup as it found it", { skip }, async () => {
+  const { page, close } = await open(base('<div style="width:500px"><span id="k" style="display:block;width:480px">wide</span><b>plain</b></div>'), 320);
+  const [was, now] = await page.evaluate(() => {
+    const was = document.body.innerHTML;
+    __viewportAudit.probe();
+    return [was, document.body.innerHTML];
+  });
+  await close();
+  assert.equal(now, was);
+});
+
+test("mark outlines what it finds and unmark removes it", { skip }, async () => {
+  const { page, close } = await open(base('<p id="x">Text</p>'), 320);
+  const marked = await page.evaluate(() => __viewportAudit.mark(["#x", { sel: "#missing", label: "B" }], { color: "green" }));
+  const drawn = await page.evaluate(() => document.querySelectorAll("[data-viewport-audit] > div").length);
+  await page.evaluate(() => __viewportAudit.unmark());
+  const left = await page.evaluate(() => document.querySelectorAll("[data-viewport-audit]").length);
+  await close();
+  assert.deepEqual(marked.marks.map((m) => [m.label, m.matched]), [["1", true], ["B", false]]);
+  assert.equal(drawn, 1);
+  assert.equal(left, 0);
+});

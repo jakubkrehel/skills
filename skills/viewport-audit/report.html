@@ -100,7 +100,9 @@
       f.now ? el('div', {}, el('dt', {}, f.status === 'left' ? 'Why it was left' : 'What changed'), el('dd', {}, f.now)) : null,
       f.files && f.files.length ? el('div', {}, el('dt', {}, 'Files'), el('dd', {}, f.files.flatMap((file, j) => [j ? el('br') : null, el('code', {}, file)]))) : null,
     );
-    root.append(el('article', { id: `finding-${f.id ?? i + 1}` },
+    // The file a driver saves this card to, named after the finding's first screenshot.
+    const card = f.before ? f.before.replace(/-\d+(x\d+)?-before\.png$/, '.png') : `finding-${f.id ?? i + 1}.png`;
+    root.append(el('article', { id: `finding-${f.id ?? i + 1}`, 'data-card': card },
       el('header', { class: 'card' },
         el('div', { class: 'title' },
           el('span', { class: 'n' }, String(f.id ?? i + 1)),

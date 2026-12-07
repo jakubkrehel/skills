@@ -57,7 +57,7 @@ Say which routes and states the run covers, then carry on without waiting for an
 
 A layout is most squeezed just above a breakpoint and most stretched just below the next one. Both ends of every band get tested, so each breakpoint contributes two widths, itself and 1px less.
 
-`__viewportAudit.breakpoints()` in [audit.js](audit.js) reads the breakpoints out of the loaded stylesheets and returns the viewport list. That list holds 320px, 390px, both sides of each breakpoint, 1920px and one phone in landscape at 844 by 390. Add a width the project names as supported. Container query breakpoints are returned beside it for reference, since they follow a container and no viewport width maps to them.
+`__viewportAudit.breakpoints()` in [audit.js](audit.js) reads the breakpoints out of the loaded stylesheets and returns the viewport list. That list holds 320px, 390px, both sides of each breakpoint, 1920px and one phone in landscape at 844 by 390. Each width comes with a height typical of its device, 844px for a phone, 1024px for a tablet and 800px or 1080px for a desktop. Add a width the project names as supported. Container query breakpoints are returned beside it for reference, since they follow a container and no viewport width maps to them.
 
 320px stays in the list whatever the project supports, because `better-accessibility` requires reflow there.
 
@@ -90,7 +90,7 @@ A fix repairs the layout at the failing widths and leaves the widths that worked
 - `overflow-x: hidden` on the root or a page wrapper.
 - `display: none` on content or a control that the narrow layout has no room for.
 - Smaller body or control text, `zoom` or `transform: scale()` to make content fit. A display heading may step down the project's type scale at a narrow width.
-- `maximum-scale=1` or `user-scalable=no` in the viewport meta.
+- `maximum-scale=1` or `user-scalable=no` in the viewport meta, which `better-accessibility` forbids.
 - A new breakpoint at a device width, where the content did not ask for one.
 
 A fix that adds a scroll container follows **Hint at hidden content** in `better-layout`. `better-accessibility` says what the container needs for the keyboard to scroll it.
@@ -101,9 +101,9 @@ Edit the working tree. Commit, push or open a pull request only when the request
 
 ## 7. Sweep again and compare
 
-A fix at 390px can break 1280px. After the fixes, probe every route a changed file renders, at every viewport, with `__viewportAudit.probe({ run: 'after' })`. Then read `__viewportAudit.compare()`. Call `__viewportAudit.reset('after')` before each repeat of this sweep, and repeat it after every further round of fixes.
+A fix at 390px can break 1280px. After the fixes, probe every route a changed file renders, at every viewport, with `__viewportAudit.probe({ run: 'after' })`. Then read `__viewportAudit.compare()`. Repeat this sweep after every further round of fixes, each time from an empty `after` run.
 
-`pageScroll` shows how far each route scrolled sideways before and after, and is the number to trust first. Everything under `remaining` is still failing. Check each entry under `added` against a screenshot. It is either something a fix broke, which you repair or revert, or an old entry whose element moved when the markup changed. A scroll container a fix added shows up there under `scrollers` and is expected. `probedInOneRunOnly` names the widths a new breakpoint added, which have no before to compare with, so look at those. Look again at both ends of each band the fixes touched, since the probe cannot tell you a fix looks worse than what it replaced.
+`pageScroll` shows how far each route scrolled sideways before and after, and is the number to trust first. Everything under `remaining` is still failing. Check each entry under `added` against a screenshot. It is either something a fix broke, which you repair or revert, or an old entry whose element moved when the markup changed. A scroll container a fix added shows up there under `scrollers` and is expected. `probedInOneRunOnly` names the widths a new breakpoint added, which have no before to compare with, so look at those. `notProbedAgain` names the routes the after sweep left out. Probe each one a changed file renders. Look again at both ends of each band the fixes touched, since the probe cannot tell you a fix looks worse than what it replaced.
 
 Run the project's type check, linter and build before the report, where it has them. Delete build output the run created, unless the project tracks it.
 
@@ -133,13 +133,7 @@ Fix only what the declared values make certain at one of those widths. Report ev
 
 | Pattern | Fix |
 | --- | --- |
-| A finding whose only evidence is a line of source, in a run that had a browser | Load the route at that width and look, or drop it |
-| A before screenshot taken after the fix was written | Revert the fix, capture, then apply it again |
-| `overflow-x: hidden` or `overflow: clip` added to `html`, `body` or a page wrapper | Remove it and fix the element the probe named |
-| `hidden` or `display: none` added at a narrow width | Give the content room to wrap or scroll |
 | A before and after pair at different viewports or with different elements marked | Capture the after again from the finding's recorded viewport and marks |
 | `compare()` shows a route under `pageScroll` that scrolls further than before | A fix broke another width. Repair it or revert the fix |
 | A screenshot taller than four times its width was used for the look | Capture one viewport at a time and scroll |
-| The same finding listed once per route | One finding per cause, with every route it shows up on |
-| A fix inside a shared component checked on one route | Probe every route that renders it |
 | `[data-viewport-audit]` left in the page or a harness file left in the repository | Call `__viewportAudit.unmark()` and delete what the run added |

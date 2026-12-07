@@ -6,7 +6,7 @@ What replaces the sweep when nothing can render the page. Every fix here is a de
 
 Collect the breakpoints the project uses from its styles. Read the media queries, the theme or framework config and the responsive variants that appear in the markup. A breakpoint the config defines and nothing uses changes no layout, so leave it out.
 
-Reason about 320px, 390px, both sides of each breakpoint, 1920px and a phone in landscape at 844 by 390. Assume 844px of height on a phone, 1024px on a tablet and 800px on a laptop when a fixed layer or a full-height pane is involved.
+Reason about the viewports that **Take the widths from the project's breakpoints** in [SKILL.md](SKILL.md) lists. Their heights matter when a fixed layer or a full-height pane is involved.
 
 ## What to search for
 
@@ -15,7 +15,6 @@ Search the routes' markup and styles for the declarations that stop a layout fro
 | Pattern | Why it is worth the arithmetic |
 | --- | --- |
 | A fixed `width` or `min-width` in `px`, or a utility such as `w-[480px]` or `min-w-[720px]` | Wider than the space left at 320px, with nothing that lets it shrink |
-| `width: 100vw` or `w-screen` inside a padded or offset parent | As wide as the window, so it overflows by the parent's offset |
 | `white-space: nowrap` on text of unknown length | Cannot wrap, so it leaves its box when the box is narrower than the text |
 | A flex row with no `flex-wrap`, or children with `flex-shrink: 0` | Children keep their size and run past the edge |
 | A grid with a fixed column count and no narrower variant | Each column shrinks until its content has no room |

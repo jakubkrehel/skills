@@ -1,0 +1,21 @@
+name: viewport-audit
+on:
+  pull_request:
+    paths:
+      - skills/viewport-audit/**
+      - scripts/viewport-audit.test.mjs
+      - .github/workflows/viewport-audit.yml
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node --test scripts/viewport-audit.test.mjs
