@@ -1,6 +1,6 @@
 # Spacing and adaptivity
 
-Recipes for control clearance, edge insets, disclosure cues, edge behavior, breakpoints and growth.
+Recipes for control clearance, edge insets, disclosure cues, edge behavior, breakpoints, shrinking and growth.
 
 ## Borderless controls need more clearance
 
@@ -134,6 +134,32 @@ Break where the layout stops fitting, not at `768px` because a preset says so. T
 
 A query styles only descendants of the container, never the container itself. `container-type: inline-size` adds size containment, so the container no longer takes its width from its content. A shrink-to-fit container such as a flex item with no width, an inline-block or an absolutely positioned box collapses to zero.
 
+## Say which children shrink
+
+```html
+<!-- Good: the avatar keeps its size, and the name shrinks and truncates -->
+<div class="flex items-center gap-2">
+  <img class="size-8 shrink-0 rounded-full" src="…" alt="">
+  <span class="min-w-0 truncate">A very long display name</span>
+</div>
+
+<!-- Bad: the name refuses to shrink, so the row overflows or squashes the avatar into a capsule -->
+<div class="flex items-center gap-2">
+  <img class="size-8 rounded-full" src="…" alt="">
+  <span class="truncate">A very long display name</span>
+</div>
+```
+
+```css
+/* Good: the same row, and a track that can shrink below a long word or a wide table */
+.avatar { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; }
+.name { min-width: 0; }
+.grid { grid-template-columns: minmax(0, 1fr); }
+
+/* Bad: the track grows to its content and overflows the viewport */
+.grid { grid-template-columns: 1fr; }
+```
+
 ## Plan for growth and clipping
 
 ```css
@@ -144,8 +170,6 @@ A query styles only descendants of the container, never the container itself. `c
 /* Bad: German will overflow or truncate */
 .button { width: 96px; overflow: hidden; }
 ```
-
-A grid track or flex child refuses to shrink below its content's minimum width, so long words and wide tables push the layout past the viewport. Use `grid-template-columns: minmax(0, 1fr)` and `min-width: 0` on flex children.
 
 Fixed-height containers clip text at 200% zoom and in long locales. Use `min-height` where a floor is needed. Where a box must cap its height, pair `max-height` with `overflow-y: auto`.
 
