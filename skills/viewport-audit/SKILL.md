@@ -12,13 +12,13 @@ It owns the sweep, the evidence and the report. The rule behind each fix belongs
 
 ## Seen at a width, not predicted
 
-With a browser, a finding is something measured or seen in the rendered page at a named width. Reading `w-[480px]` in the source is a reason to look at 320px, never a finding.
+With a browser, a finding is something seen in a screenshot of the rendered page at a named width. Reading `w-[480px]` in the source is a reason to look at 320px, never a finding.
 
 **Broken** means a person cannot read or reach something. It runs off the edge, is clipped, sits under other content or disappears between two breakpoints.
 
 **Awkward** means everything works and a person would still notice. A button label wraps, a column holds one word per line, the last card sits alone on its row or half a wide window stays empty. An awkward finding names what a person sees. "Feels tight" names nothing.
 
-The widths come from the project's own breakpoints and are exact. The probe's thresholds are leads to look at, and a lead you cannot see in a screenshot is dropped. A route that holds at every width is a result, so change nothing there and say so.
+The widths come from the project's own breakpoints and are exact. A route that holds at every width is a result, so change nothing there and say so.
 
 ## Repair, never redesign
 
@@ -28,15 +28,14 @@ Leave it and report it when the remedy is a new design. A table that needs to be
 
 ## 1. Find a browser and the running app
 
-The sweep needs a browser that can set a viewport size, run JavaScript in the page and save a screenshot. Use the first of these that works, in this order:
+Screenshots come from the first of these that works:
 
 1. `agent-browser`, when `agent-browser --version` answers.
-2. Playwright, when the project or the machine already has it.
-3. A browser MCP server that is already connected, such as `chrome-devtools-mcp`.
+2. Playwright, when the project already has it.
 
-Install nothing. With none of them, follow **Without a browser, fix only what the source proves**.
+Install nothing. With neither, take no screenshots and follow **Without a browser, fix only what the source proves**.
 
-[browsers.md](browsers.md) holds the commands for each one. Start the project's dev server with its own command, or use the URL the request names. Open one page and take one screenshot before going further, so a browser that cannot launch fails now.
+[browsers.md](browsers.md) holds the commands for both. Start the project's dev server with its own command, or use the URL the request names. Open one page and take one screenshot before going further, so a browser that cannot launch fails now.
 
 ## 2. List the routes and the states behind a click
 
@@ -57,27 +56,29 @@ Say which routes and states the run covers, then carry on without waiting for an
 
 A layout is most squeezed just above a breakpoint and most stretched just below the next one. Both ends of every band get tested, so each breakpoint contributes two widths, itself and 1px less.
 
-`__viewportAudit.breakpoints()` in [audit.js](audit.js) reads the breakpoints out of the loaded stylesheets and returns the viewport list. That list holds 320px, 390px, both sides of each breakpoint, 1920px and one phone in landscape at 844 by 390. Each width comes with a height typical of its device, 844px for a phone, 1024px for a tablet and 800px or 1080px for a desktop. Add a width the project names as supported. Container query breakpoints are returned beside it for reference, since they follow a container and no viewport width maps to them.
+Collect the breakpoints from the project's styles. Read the media queries, the theme or framework config and the responsive variants that appear in the markup. A breakpoint the config defines and nothing uses changes no layout, so leave it out. A media query in `rem` or `em` counts 16px to the unit, whatever font size the root sets. Container query breakpoints follow a container and map to no viewport width.
+
+The viewport list holds 320px, 390px, both sides of each breakpoint, 1920px and one phone in landscape at 844 by 390. Each width comes with a height typical of its device, 844px for a phone, 1024px for a tablet and 800px or 1080px for a desktop. Add a width the project names as supported.
 
 320px stays in the list whatever the project supports, because `better-accessibility` requires reflow there.
 
-## 4. Probe every width, then look at every band
+## 4. Capture every width, then look at every band
 
 Load each route fresh at each viewport. A person on a phone never resized a desktop window to get there, and code that reads the width at mount only runs on load.
 
-At each one, wait for `__viewportAudit.settle()` and call `__viewportAudit.probe()`. The probe measures what a screenshot makes easy to miss, and [checks.md](checks.md) says what each check means and who owns its fix. Open a route's hidden states at the widths where they exist and probe them with a `state` name. Once a route has been through every width, read `__viewportAudit.digest()`. It lists each failing element once, with the widths it fails across.
+At each one, record how far the page scrolls sideways, then capture it one viewport at a time, scrolling between captures. A full-page capture of a phone layout arrives too small to read. Open a route's hidden states at the widths where they exist and capture those too.
 
-Then look, because the probe cannot see awkward. Capture the page one viewport at a time, scrolling between captures. A full-page capture of a phone layout arrives too small to read. Look at both ends of every band on every route, and read each screenshot against the list in [checks.md](checks.md#what-only-a-look-catches).
+Look at both ends of every band on every route, and read each screenshot against the lists in [checks.md](checks.md). Where a screenshot cannot settle a question, such as the size of a tap target, measure the element in the page.
 
-Past about six routes, look at one route per layout at every width. Look at the rest at 320px, at the widest width and wherever the probe flagged something. Name the widths you skipped under what was not looked at.
+Past about six routes, look at one route per layout at every width. Look at the rest at 320px, at the widest width and wherever the page scrolled sideways. Name the widths you skipped under what was not looked at.
 
-Note each finding as you confirm it, with the widths it spans and the cause in the code. One cause is one finding, however many routes and widths it shows up on. [browsers.md](browsers.md#the-output-folder) holds the output folder, the notes and the file format.
+Note each finding as you confirm it, with the widths it spans and the cause in the code. One cause is one finding, however many routes and widths it shows up on. [browsers.md](browsers.md#the-output-folder) holds the output folder, the notes and the report format.
 
 ## 5. Capture the before screenshot while it is still broken
 
-Take the before screenshot when you confirm the finding, never after the fix is in. Load the route at the width where the finding is worst, call `__viewportAudit.mark()` with the elements at fault and save a viewport screenshot. The mark scrolls to the element and draws a numbered red outline around it.
+Take the before screenshot when you confirm the finding, never after the fix is in. Load the route at the width where the finding is worst, scroll to the elements at fault, outline them in red and save a viewport screenshot.
 
-Record the viewport, the state and the marked selectors in the notes. The after screenshot repeats them. Its scroll position may differ, since a fix moves things and the mark follows the element.
+Record the viewport, the state and the outlined selectors in the notes. The after screenshot repeats them. Its scroll position may differ, since a fix moves things and the outline follows the element.
 
 ## 6. Fix the cause where it lives
 
@@ -99,23 +100,23 @@ Where a finding you left causes others, list those under it and fix only what do
 
 Edit the working tree. Commit, push or open a pull request only when the request asked for it.
 
-## 7. Sweep again and compare
+## 7. Capture again and compare
 
-A fix at 390px can break 1280px. After the fixes, probe every route a changed file renders, at every viewport, with `__viewportAudit.probe({ run: 'after' })`. Then read `__viewportAudit.compare()`. Repeat this sweep after every further round of fixes, each time from an empty `after` run.
+A fix at 390px can break 1280px. After the fixes, load every route a changed file renders, at every viewport, and record the sideways scroll again. A route that scrolls further than before was broken by a fix, so repair it or revert the fix.
 
-`pageScroll` shows how far each route scrolled sideways before and after, and is the number to trust first. Everything under `remaining` is still failing. Check each entry under `added` against a screenshot. It is either something a fix broke, which you repair or revert, or an old entry whose element moved when the markup changed. A scroll container a fix added shows up there under `scrollers` and is expected. `probedInOneRunOnly` names the widths a new breakpoint added, which have no before to compare with, so look at those. `notProbedAgain` names the routes the after sweep left out. Probe each one a changed file renders. Look again at both ends of each band the fixes touched, since the probe cannot tell you a fix looks worse than what it replaced.
+Then look again at both ends of each band the fixes touched, beside the screenshots from the first pass. A fix can look worse than what it replaced and still scroll no further. A breakpoint a fix added brings two widths that have no first pass to compare with, so look at those. Repeat this step after every further round of fixes.
 
 Run the project's type check, linter and build before the report, where it has them. Delete build output the run created, unless the project tracks it.
 
 ## 8. Capture the after screenshot and write the report
 
-For each fixed finding, repeat its recorded viewport and state, mark the same elements in green and save the after screenshot. Where the fix changed the markup and a selector no longer matches, mark the element that replaced it.
+For each fixed finding, repeat its recorded viewport and state, outline the same elements in green and save the after screenshot. Where the fix changed the markup and a selector no longer matches, outline the element that replaced it.
 
-Copy [report.html](report.html) into the output folder as `index.html`. It reads `findings.js` and lays each finding out with its before and after side by side. Open it in the browser and save one screenshot of each finding's card, so every fix has a single image that carries both states.
+Write `report.md` in the output folder, in the format [browsers.md](browsers.md#the-report) gives.
 
 End with one message, in this order:
 
-1. **Where the evidence is.** The output folder and its `index.html`.
+1. **Where the evidence is.** The output folder and its `report.md`.
 2. **What was fixed.** One line per finding with what a person saw, the widths and the file changed.
 3. **What was left.** Findings reported and not fixed, each with the reason. A choice you made inside a fix that the person may want made differently goes here too, and needs no screenshot.
 4. **What was not looked at.** Routes behind a sign-in, states you could not open, themes and locales the run skipped.
@@ -125,7 +126,7 @@ End with one message, in this order:
 
 With no browser there are no screenshots, so the run changes shape. Say that first, and say which browsers you tried.
 
-The route list, **Repair, never redesign** and **Fix the cause where it lives** still apply. The probe, the look, the evidence and the report folder do not. [no-browser.md](no-browser.md) holds what replaces them. It covers the widths to reason about, the source patterns to search for and the line between a certain finding and a lead.
+The route list, the viewport list, **Repair, never redesign** and **Fix the cause where it lives** still apply. The look, the evidence and the report folder do not. [no-browser.md](no-browser.md) holds what replaces them. It covers the source patterns to search for and the line between a certain finding and a lead.
 
 Fix only what the declared values make certain at one of those widths. Report everything else as a lead to check by hand, with the route and the width to check it at. Say once in the final message that no fix was seen in a rendered page.
 
@@ -133,7 +134,7 @@ Fix only what the declared values make certain at one of those widths. Report ev
 
 | Pattern | Fix |
 | --- | --- |
-| A before and after pair at different viewports or with different elements marked | Capture the after again from the finding's recorded viewport and marks |
-| `compare()` shows a route under `pageScroll` that scrolls further than before | A fix broke another width. Repair it or revert the fix |
+| A before and after pair at different viewports or with different elements outlined | Capture the after again from the finding's recorded viewport and outlines |
+| A route scrolls further sideways after the fixes than before | A fix broke another width. Repair it or revert the fix |
 | A screenshot taller than four times its width was used for the look | Capture one viewport at a time and scroll |
-| `[data-viewport-audit]` left in the page or a harness file left in the repository | Call `__viewportAudit.unmark()` and delete what the run added |
+| An outline left in the page or a script left in the repository | Reload the page and delete what the run added |

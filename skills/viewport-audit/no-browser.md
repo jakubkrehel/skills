@@ -1,12 +1,6 @@
 # Auditing without a browser
 
-What replaces the sweep when nothing can render the page. Every fix here is a deduction, so the bar for making one is higher than with a screenshot.
-
-## The widths to reason about
-
-Collect the breakpoints the project uses from its styles. Read the media queries, the theme or framework config and the responsive variants that appear in the markup. A breakpoint the config defines and nothing uses changes no layout, so leave it out.
-
-Reason about the viewports that **Take the widths from the project's breakpoints** in [SKILL.md](SKILL.md) lists. Their heights matter when a fixed layer or a full-height pane is involved.
+What replaces the look when nothing can render the page. Every fix here is a deduction, so the bar for making one is higher than with a screenshot.
 
 ## What to search for
 
@@ -26,7 +20,7 @@ Search the routes' markup and styles for the declarations that stop a layout fro
 | A text container with no `max-width` in a full-width layout | Lines run the width of a desktop window |
 | `width` and `height` attributes or styles that disagree with the image file's ratio | The image is distorted unless `object-fit` covers it |
 
-Then run the detection tables in `better-layout` and `better-typography` over the same files. Their `Reporting` sections each list what to check without a browser. The tables in [checks.md](checks.md) say what each kind of failure means and which skill owns it.
+Then run the detection tables in `better-layout` and `better-typography` over the same files. Their `Reporting` sections each list what to check without a browser. The tables in [checks.md](checks.md) name the skill that owns each kind of failure.
 
 ## Certain, or a lead
 
@@ -52,4 +46,4 @@ Open with the fact that nothing was rendered and which browsers you tried. Then 
 4. **Leads to check by hand** is added here. Each one names the route, the width and what to look for.
 5. **What was not looked at** and **What is uncommitted** follow as usual.
 
-Write no report folder and no `findings.js`. A report with no screenshots proves nothing.
+Write no report folder and no `report.md`. A report with no screenshots proves nothing.
