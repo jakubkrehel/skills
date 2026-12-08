@@ -36,7 +36,7 @@ Write `report.md` from the notes once the fixes are in:
 
 2026-12-06 · http://localhost:5173 · captured with agent-browser
 
-Six routes at ten viewports. Nine findings, eight fixed.
+Six routes at ten viewports, swept every 40px from 320 to 1920. Nine findings, eight fixed.
 
 Widths: 320, 390, 639, 640, 767, 768, 1023, 1024, 1920 and 844 by 390.
 
