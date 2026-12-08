@@ -58,7 +58,7 @@ A layout is most squeezed just above a breakpoint and most stretched just below 
 
 Collect the breakpoints from the project's styles. Read the media queries, the theme or framework config and the responsive variants that appear in the markup. A breakpoint the config defines and nothing uses changes no layout, so leave it out. A media query in `rem` or `em` counts 16px to the unit, whatever font size the root sets. Container query breakpoints follow a container and map to no viewport width.
 
-The viewport list holds 320px, 390px, both sides of each breakpoint, 1920px and one phone in landscape at 844 by 390. Each width comes with a height typical of its device, 844px for a phone, 1024px for a tablet and 800px or 1080px for a desktop. Add a width the project names as supported.
+The viewport list holds 320px, 390px, both sides of each breakpoint, 1920px and one phone in landscape at 844 by 390. Each width comes with a height typical of its device, 844px for a phone, 1024px for a tablet, 800px for a desktop and 1080px at 1920px. Add a width the project names as supported.
 
 320px stays in the list whatever the project supports, because `better-accessibility` requires reflow there.
 
@@ -66,13 +66,13 @@ The viewport list holds 320px, 390px, both sides of each breakpoint, 1920px and 
 
 Load each route fresh at each viewport. A person on a phone never resized a desktop window to get there, and code that reads the width at mount only runs on load.
 
-At each one, record how far the page scrolls sideways, then capture it one viewport at a time, scrolling between captures. A full-page capture of a phone layout arrives too small to read. Open a route's hidden states at the widths where they exist and capture those too.
+At each one, record how far the page scrolls sideways, then capture it one viewport at a time, scrolling between captures. A full-page capture of a phone layout arrives too small to read. [browsers.md](browsers.md#what-every-capture-needs) holds the order of a capture. Open a route's hidden states at the widths where they exist and capture those too.
 
 Look at both ends of every band on every route, and read each screenshot against the lists in [checks.md](checks.md). Where a screenshot cannot settle a question, such as the size of a tap target, measure the element in the page.
 
 Past about six routes, look at one route per layout at every width. Look at the rest at 320px, at the widest width and wherever the page scrolled sideways. Name the widths you skipped under what was not looked at.
 
-Note each finding as you confirm it, with the widths it spans and the cause in the code. One cause is one finding, however many routes and widths it shows up on. [browsers.md](browsers.md#the-output-folder) holds the output folder, the notes and the report format.
+Note each finding as you confirm it, with the widths it spans and the cause in the code. One cause is one finding, however many routes and widths it shows up on. [reporting.md](reporting.md) holds the output folder, the notes and the report format.
 
 ## 5. Capture the before screenshot while it is still broken
 
@@ -82,7 +82,7 @@ Record the viewport, the state and the outlined selectors in the notes. The afte
 
 ## 6. Fix the cause where it lives
 
-Trace each finding to the line that causes it. An element that overflows is often stretched by a child, and a component that breaks on one route breaks on every route that renders it. Fix the shared component once.
+Trace each finding to the line that causes it. A component that breaks on one route breaks on every route that renders it, so fix the shared component once.
 
 Write the fix in the project's styling system, with its tokens and its existing breakpoints. A breakpoint the framework defines and the project has not used yet counts as existing. Follow the owner skill named in [checks.md](checks.md). Fix broken findings first, then awkward ones.
 
@@ -90,7 +90,7 @@ A fix repairs the layout at the failing widths and leaves the widths that worked
 
 - `overflow-x: hidden` on the root or a page wrapper.
 - `display: none` on content or a control that the narrow layout has no room for.
-- Smaller body or control text, `zoom` or `transform: scale()` to make content fit. A display heading may step down the project's type scale at a narrow width.
+- Smaller body or control text, `zoom` or `transform: scale()` to make content fit.
 - `maximum-scale=1` or `user-scalable=no` in the viewport meta, which `better-accessibility` forbids.
 - A new breakpoint at a device width, where the content did not ask for one.
 
@@ -112,29 +112,27 @@ Run the project's type check, linter and build before the report, where it has t
 
 For each fixed finding, repeat its recorded viewport and state, outline the same elements in green and save the after screenshot. Where the fix changed the markup and a selector no longer matches, outline the element that replaced it.
 
-Write `report.md` in the output folder, in the format [browsers.md](browsers.md#the-report) gives.
+Write `report.md` in the output folder, in the format [reporting.md](reporting.md#the-report) gives.
 
 End with one message, in this order:
 
-1. **Where the evidence is.** The output folder and its `report.md`.
+1. **Where the evidence is.** The output folder and its `report.md`. Without a browser, one line saying nothing was rendered and which browsers you tried.
 2. **What was fixed.** One line per finding with what a person saw, the widths and the file changed.
 3. **What was left.** Findings reported and not fixed, each with the reason. A choice you made inside a fix that the person may want made differently goes here too, and needs no screenshot.
-4. **What was not looked at.** Routes behind a sign-in, states you could not open, themes and locales the run skipped.
-5. **What is uncommitted.** The files changed, and the checks that passed or could not run.
+4. **Leads to check by hand.** Only without a browser. Each one names the route, the width and what to look for.
+5. **What was not looked at.** Routes behind a sign-in, states you could not open, themes and locales the run skipped.
+6. **What is uncommitted.** The files changed, and the checks that passed or could not run.
 
 ## Without a browser, fix only what the source proves
 
-With no browser there are no screenshots, so the run changes shape. Say that first, and say which browsers you tried.
+With no browser there are no screenshots, so the run changes shape.
 
 The route list, the viewport list, **Repair, never redesign** and **Fix the cause where it lives** still apply. The look, the evidence and the report folder do not. [no-browser.md](no-browser.md) holds what replaces them. It covers the source patterns to search for and the line between a certain finding and a lead.
 
-Fix only what the declared values make certain at one of those widths. Report everything else as a lead to check by hand, with the route and the width to check it at. Say once in the final message that no fix was seen in a rendered page.
+Fix only what the declared values make certain at one of those widths, and report everything else as a lead. Write no output folder and no `report.md`. A report with no screenshots proves nothing.
 
 ## Before you finish
 
 | Pattern | Fix |
 | --- | --- |
-| A before and after pair at different viewports or with different elements outlined | Capture the after again from the finding's recorded viewport and outlines |
-| A route scrolls further sideways after the fixes than before | A fix broke another width. Repair it or revert the fix |
-| A screenshot taller than four times its width was used for the look | Capture one viewport at a time and scroll |
 | An outline left in the page or a script left in the repository | Reload the page and delete what the run added |

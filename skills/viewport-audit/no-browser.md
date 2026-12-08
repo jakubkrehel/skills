@@ -12,7 +12,6 @@ Search the routes' markup and styles for the declarations that stop a layout fro
 | `white-space: nowrap` on text of unknown length | Cannot wrap, so it leaves its box when the box is narrower than the text |
 | A flex row with no `flex-wrap`, or children with `flex-shrink: 0` | Children keep their size and run past the edge |
 | A grid with a fixed column count and no narrower variant | Each column shrinks until its content has no room |
-| A fixed `height` on a box that holds text | The text wraps to more lines at a narrow width and is clipped or spills |
 | `<table>` or `<pre>` with no scrolling ancestor | Cannot shrink below its content |
 | `position: fixed` or `absolute` with a fixed size | A dialog, drawer or menu wider or taller than a small screen |
 | One element hidden from a breakpoint up and its replacement shown from a different one | Neither shows in the band between them |
@@ -33,17 +32,3 @@ A finding is certain when the source alone proves it:
 Anything closer than that is a lead. So is anything that depends on how a font renders, how a flex item shrinks or where a line happens to break.
 
 A certain finding can have an uncertain remedy. Apply the part that is certain, such as removing the rule that forbids wrapping, and report the rest as a lead. Where a fix needs a breakpoint, choose it by the same arithmetic and list both sides of it as leads.
-
-Leave anything you cannot fix without choosing how it should look, as **Repair, never redesign** in [SKILL.md](SKILL.md) says.
-
-## The final message
-
-Open with the fact that nothing was rendered and which browsers you tried. Then keep the order of the usual ending, with these changes:
-
-1. **Where the evidence is** becomes one line saying there is none.
-2. **What was fixed** lists each fix with the widths the arithmetic covers.
-3. **What was left** is unchanged.
-4. **Leads to check by hand** is added here. Each one names the route, the width and what to look for.
-5. **What was not looked at** and **What is uncommitted** follow as usual.
-
-Write no report folder and no `report.md`. A report with no screenshots proves nothing.
