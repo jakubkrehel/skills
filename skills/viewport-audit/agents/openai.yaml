@@ -1,0 +1,5 @@
+interface:
+  display_name: "Viewport Audit"
+  short_description: "Audit an app at every width, fix what breaks and save before and after screenshots"
+policy:
+  allow_implicit_invocation: false

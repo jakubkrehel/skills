@@ -67,6 +67,8 @@ Where the scroller sets no `scroll-padding-block-start`, give in-page anchor tar
 
 `tabindex="0"` is only for custom interactive elements that aren't natively focusable. `tabindex="-1"` suits headings you move focus to, modal containers and roving-tabindex members. Where a positive value was patching the order, fix the DOM order instead.
 
+A scroll container with no focusable content is the one static element that takes `tabindex="0"`, so the keyboard can scroll it (2.1.1). Give it `role="region"` and an accessible name. Not every browser focuses a scroller on its own.
+
 ### Roving tabindex
 
 Tabs, menus, toolbars and radio groups each occupy one Tab stop. Arrow keys move both focus and the `0`:

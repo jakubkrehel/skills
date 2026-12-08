@@ -1,0 +1,34 @@
+# Auditing without a browser
+
+What replaces the look when nothing can render the page. Every fix here is a deduction, so the bar for making one is higher than with a screenshot.
+
+## What to search for
+
+Search the routes' markup and styles for the declarations that stop a layout from adapting. Each hit is a place to do the arithmetic, never a finding by itself.
+
+| Pattern | Why it is worth the arithmetic |
+| --- | --- |
+| A fixed `width` or `min-width` in `px`, or a utility such as `w-[480px]` or `min-w-[720px]` | Wider than the space left at 320px, with nothing that lets it shrink |
+| `white-space: nowrap` on text of unknown length | Cannot wrap, so it leaves its box when the box is narrower than the text |
+| A flex row with no `flex-wrap`, or children with `flex-shrink: 0` | Children keep their size and run past the edge |
+| A grid with a fixed column count and no narrower variant | Each column shrinks until its content has no room |
+| `<table>` or `<pre>` with no scrolling ancestor | Cannot shrink below its content |
+| `position: fixed` or `absolute` with a fixed size | A dialog, drawer or menu wider or taller than a small screen |
+| One element hidden from a breakpoint up and its replacement shown from a different one | Neither shows in the band between them |
+| A sidebar or panel with a fixed width at every breakpoint | Leaves the content a strip on a phone |
+| A text container with no `max-width` in a full-width layout | Lines run the width of a desktop window |
+| `width` and `height` attributes or styles that disagree with the image file's ratio | The image is distorted unless `object-fit` covers it |
+
+Then run the detection tables in `better-layout` and `better-typography` over the same files. Their `Reporting` sections each list what to check without a browser. The tables in [checks.md](checks.md) name the skill that owns each kind of failure.
+
+## Certain, or a lead
+
+A finding is certain when the source alone proves it:
+
+- The declared lengths add up to more than the width available. Padding, gaps and fixed widths count, and text counts for nothing.
+- Two declarations contradict each other, such as a menu button hidden from 640px and the links it replaces shown from 768px.
+- Text that cannot wrap needs far more room than it has. Estimate half the font size per character, and call it certain only when the text is over 30% too wide.
+
+Anything closer than that is a lead. So is anything that depends on how a font renders, how a flex item shrinks or where a line happens to break.
+
+A certain finding can have an uncertain remedy. Apply the part that is certain, such as removing the rule that forbids wrapping, and report the rest as a lead. Where a fix needs a breakpoint, choose it by the same arithmetic and list both sides of it as leads.
