@@ -1,0 +1,5 @@
+interface:
+  display_name: "X Recording Assets"
+  short_description: "Raw 16:10 clips of one component or interaction, perfectly centered"
+policy:
+  allow_implicit_invocation: false
