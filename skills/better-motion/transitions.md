@@ -187,7 +187,7 @@ In Tailwind, prefix movement, scale and blur utilities with `motion-safe:`:
 <div
   className={cn(
     "transition-opacity duration-150 ease-out",
-    "motion-safe:transition-[opacity,transform,translate,scale,filter] motion-safe:duration-300",
+    "motion-safe:transition-[opacity,translate,scale,filter] motion-safe:duration-300",
     open
       ? "opacity-100 motion-safe:translate-y-0 motion-safe:blur-[0px]"
       : "opacity-0 motion-safe:translate-y-3 motion-safe:blur-[4px]",

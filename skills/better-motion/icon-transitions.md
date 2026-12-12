@@ -65,4 +65,4 @@ function IconButton({ isActive, ActiveIcon, InactiveIcon }) {
 }
 ```
 
-Tailwind 4's `scale-*` utilities write the `scale` property, so `transition-[...scale]` animates them. Tailwind 3's write `transform`, so name `transform` in the transition instead.
+Tailwind's `scale-*` utilities write the `scale` property, so `transition-[...scale]` animates them.
