@@ -18,20 +18,6 @@ a { color: var(--color-accent-text); }
 
 The rule runs both ways. A color must not be *absent* where its meaning occurs. If the accent means interactive, an interactive element rendered neutral is just as misleading.
 
-## Use tokens in their role
-
-A value that happens to work in two roles stops working in both at the next theme change.
-
-```css
-/* Bad: separator token repurposed as a text color because it looked right */
-.caption { color: var(--color-border); }
-
-/* Bad: text token repurposed as a background */
-.tag { background: var(--color-text-secondary); }
-```
-
-The role inventory in [token-naming.md](token-naming.md) is the list of roles a system needs.
-
 ## One colored action per view
 
 ```html

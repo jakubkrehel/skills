@@ -26,4 +26,4 @@ html {
 
 ## Formats
 
-Serve `.woff2`. Add `.woff` only for a browser matrix old enough to need it, and ship `.ttf` or `.otf` only when nothing else exists. How the files load is the project's concern.
+Serve `.woff2`. Add `.woff` only for a browser matrix old enough to need it, and ship `.ttf` or `.otf` only when nothing else exists.

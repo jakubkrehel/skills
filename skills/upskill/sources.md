@@ -27,4 +27,4 @@ Claude Code stores a prompt's `display` with placeholders: `[Image #1]` for a sc
 
 The prompt file holds what the person typed. The full sessions also hold what the agent did, which answers two questions the prompts cannot. One is which commands and skills the agent ran most. The other is what it was doing just before a correction.
 
-A script may tally across every session. Open a session to read it only for a pattern you intend to act on.
+Open a session to read it only for a pattern you intend to act on.

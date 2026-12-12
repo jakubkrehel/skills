@@ -37,7 +37,7 @@ Read files at the head ref with `git show refs/remotes/pr/<n>:path/to/file`. Nev
 
 ## Awkward repository states
 
-Three worth handling. Everything else fails loudly at `merge-base`: unrelated histories, a repo with no commits, a moved submodule pointer. Say the base is unresolvable and stop. Never review a range you cannot name.
+Everything but the states below fails loudly at `merge-base`: unrelated histories, a repo with no commits, a moved submodule pointer. Say the base is unresolvable and stop. Never review a range you cannot name.
 
 **Detached HEAD.** Use the merge base against the default branch and name the SHA, not a branch, in the scope block.
 
@@ -59,7 +59,7 @@ Review a rename as a move, not a delete plus an add. Everything that survived th
 
 ## Excluded paths
 
-Exclude these and name what you excluded in the scope block. They are machine-authored and carry no interface rules.
+Exclude these. They are machine-authored and carry no interface rules.
 
 | Category | Patterns |
 | --- | --- |

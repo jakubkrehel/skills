@@ -12,7 +12,7 @@ Reviewing an interface is `better-interface`, reviewing a diff is `interface-rev
 
 ## Hours of wide exploration
 
-A run is meant to last hours. A run that ends after three commits and twenty minutes wasted the time the person left for it. When a batch is built and has survived **Try to reject it**, take the next idea from the list. When the list runs dry, return to **Gather evidence** for a part of the project not yet read.
+A run is meant to last hours. When a batch is built and has survived **Try to reject it**, take the next idea from the list. When the list runs dry, return to **Gather evidence** for a part of the project not yet read.
 
 This is exploration, so go wide before going deep. Read every area of the product, from its busiest pages to its settings, docs and tooling. Ideas clustered around one page or one file mean the exploration stopped early. Polishing one change past good enough costs breadth, so move on. Proving a change broke nothing is not polish, and no change skips it.
 
@@ -25,12 +25,6 @@ Stop only when the person's stated return time arrives or every area has been re
 Every idea answers one question: would someone using this product genuinely find it better? Name that person and the moment it helps them, such as a reader landing on a dead link or a visitor hunting for a post. An idea that only makes the code tidier or the agent look busy fails the test.
 
 Rank what passes by its evidence of need. Real traffic landing on a 404 counts, and so does an error in production. So does a promise the product's copy doesn't keep, or a fix the person already shipped in a sibling project. A cost every visitor pays counts too, such as code a page ships and never runs. An idea with no evidence can still be built, but it loses every tie and its diff stays small.
-
-## Sometimes out of the box
-
-Most nights the strongest ideas are fixes and polish. Some nights one idea should be unexpected. It might be a feature the product's own content makes possible, a new way to browse it or a tool that changes how the person works. Build one when it passes the test above and fits in a small diff. Otherwise it goes in the report with the reasoning that makes it worth trying.
-
-A list with only safe fixes means the generating step was cut short.
 
 ## Match the repository
 
@@ -88,11 +82,11 @@ Done when each source has been read or set aside with a reason.
 
 ## 4. Generate widely
 
-Write at least fifteen ideas into the notes before choosing any. Cover fixes, design polish, features, content, performance, accessibility and the person's own tooling, such as a skill or a script. Include at least three that change what the product does, not only how it looks. Give each idea the person it helps, its evidence, its rough size and what it risks. Cut any idea whose person you can't name. Done when every category above has an idea and at least one would surprise the person.
+Write at least fifteen ideas into the notes before choosing any. Cover fixes, design polish, features, content, performance, accessibility and the person's own tooling, such as a skill or a script. Include at least three that change what the product does, not only how it looks. At least one should be unexpected. It might be a feature the product's own content makes possible, a new way to browse it or a tool that changes how the person works. Build it when it passes **Better for the people who use it** and fits in a small diff, and otherwise report it with the reasoning that makes it worth trying. Give each idea the person it helps, its evidence, its rough size and what it risks. Done when every category above has an idea and at least one would surprise the person.
 
 ## 5. Build the strongest few
 
-Choose the ideas with the best evidence that each land as one small commit. Fix real user pain first, then build features, then polish. Build each as **Match the repository** describes. Interface work clears the domain skill that owns it, such as `better-accessibility` for a new control. Before committing, run the project's check command and the tests that cover what the change touched. Done when each chosen idea is committed or dropped with the reason it was dropped.
+Choose the ideas that each land as one small commit, real user pain first, then features, then polish. Build each as **Match the repository** describes. Interface work clears the domain skill that owns it, such as `better-accessibility` for a new control. Before committing, run the project's check command and the tests that cover what the change touched. Done when each chosen idea is committed or dropped with the reason it was dropped.
 
 ## 6. See each change working
 
@@ -134,7 +128,5 @@ Drafts from **Stay reversible** go with the ideas, ready to paste.
 | --- | --- |
 | A commit subject needs "and" | Split it into two commits |
 | The report lists commit subjects | Say what a user sees now, and why it was built |
-| A diff touches files the person had uncommitted | Move the work to a separate worktree and restore theirs |
-| A comment explains what the code does | Delete it unless the code would look wrong without it |
+| A comment explains what the code does | Match the repository's comment rules from its agent docs |
 | A new color, spacing value or component appears in the diff | Replace it with the repository's nearest existing one |
-| Time is left and built changes are unproven | Prove them before building the next idea |

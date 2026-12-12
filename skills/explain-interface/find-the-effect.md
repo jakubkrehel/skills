@@ -2,7 +2,7 @@
 
 Search by property signature, not by guessing the element. You rarely know the markup, but you always know which CSS properties could produce what you see.
 
-## Three things that cost you the answer
+## What costs you the answer
 
 **Pseudo-elements carry the effect more often than elements do.** A gradient, a noise overlay, a hairline border or a glow commonly lives on `::before` or `::after`. `getComputedStyle(el)` alone never sees them, so pass the pseudo as the second argument and read the element and both pseudos.
 

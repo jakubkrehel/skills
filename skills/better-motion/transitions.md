@@ -97,9 +97,7 @@ function Button({ static: isStatic, className, children, ...props }) {
 
 ## Skip animation on page load
 
-The icon recipe in [icon-transitions.md](icon-transitions.md#motion) shows `initial={false}` used correctly. It suits icon swaps, toggles, tabs and segmented controls, anything with a default state on page load.
-
-Setting it around a first-time entrance skips that entrance entirely. Check the component on a full page refresh before adding it.
+The icon recipe in [icon-transitions.md](icon-transitions.md#motion) shows `initial={false}` used correctly. Check the component on a full page refresh before adding it.
 
 ```tsx
 // Bad: initial={false} skips the staggered page enter
@@ -183,4 +181,33 @@ The opacity fade runs for everyone, and movement, scale and blur join it only wi
 }
 ```
 
-In Tailwind, prefix movement, scale and blur utilities with `motion-safe:`. In Motion, wrap the app in `<MotionConfig reducedMotion="user">`. It turns off transform and layout animations under the preference and keeps opacity. Blur still runs there, so branch on `useReducedMotion()` where a recipe animates `filter`.
+In Tailwind, prefix movement, scale and blur utilities with `motion-safe:`:
+
+```tsx
+<div
+  className={cn(
+    "transition-opacity duration-150 ease-out",
+    "motion-safe:transition-[opacity,translate,scale,filter] motion-safe:duration-300",
+    open
+      ? "opacity-100 motion-safe:translate-y-0 motion-safe:blur-[0px]"
+      : "opacity-0 motion-safe:translate-y-3 motion-safe:blur-[4px]",
+  )}
+/>
+```
+
+In Motion, wrap the app in `<MotionConfig reducedMotion="user">`. It turns off transform and layout animations under the preference and keeps opacity. Blur still runs there, so branch on `useReducedMotion()` where a recipe animates `filter`:
+
+```tsx
+<MotionConfig reducedMotion="user">{children}</MotionConfig>
+
+function Panel() {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 12, filter: "blur(4px)" }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
+    />
+  );
+}
+```

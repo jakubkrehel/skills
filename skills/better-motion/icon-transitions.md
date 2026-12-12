@@ -36,8 +36,6 @@ function IconButton({ isActive, icon: Icon }) {
 
 The wrapper is `inline-flex` because a transform does nothing on an inline box. `initial={false}` keeps the default icon from animating in on mount. `useReducedMotion()` drops scale and blur under the preference, so only the opacity cross-fade runs.
 
-Where the icon jumps a pixel as the swap starts or settles, add `will-change: transform` to the icon and to its `motion` wrapper.
-
 ## CSS, both icons in the DOM
 
 Both icons stay mounted in one grid cell, so enter and exit both animate and the larger icon sets the size. The `motion-reduce:` classes leave only the opacity fade under reduced motion.
@@ -68,11 +66,3 @@ function IconButton({ isActive, ActiveIcon, InactiveIcon }) {
 ```
 
 Tailwind 4's `scale-*` utilities write the `scale` property, so `transition-[...scale]` animates them. Tailwind 3's write `transform`, so name `transform` in the transition instead.
-
-## Which icons animate
-
-| Animate | Don't animate |
-| --- | --- |
-| Infrequent state swaps such as play to pause, like to liked or copy to copied | Hover-revealed actions in list rows |
-| Icons in a toolbar that appears on selection | Tab and navigation icon swaps |
-| Loading and success indicators | Decorative or always-visible icons |

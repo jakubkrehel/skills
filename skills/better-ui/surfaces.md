@@ -161,6 +161,4 @@ The transparent border keeps the box the same size as the border it replaces.
 />
 ```
 
-Never `outline-slate-*`, `outline-zinc-*`, `outline-neutral-*` or a palette near-black such as `#111827`.
-
 Use `outline` rather than `border` because it never changes the image's size. At `outline-offset: -1px` it sits just inside the edge and follows the corner radius.

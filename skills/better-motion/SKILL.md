@@ -11,7 +11,7 @@ This skill decides whether an element should move and gives the values and recip
 
 The first question is whether to animate at all, and the answer is often no. Add motion where the request asks for it or a principle here calls for it. Removing an animation is a valid fix.
 
-The values come in two kinds. The press scale, the icon cross-fade, the stagger and the spring bounce are exact, so `0.96` is not `0.95`. The duration, scale and distance tables are starting points for desktop web. Adjust them by eye for the element's size and the distance it travels. Full-screen transitions on mobile run longer and travel farther.
+The values come in two kinds. The press scale, the icon cross-fade, the stagger and the spring bounce are exact, so `0.96` is not `0.95`. The duration and distance tables and the entrance scales are starting points for desktop web. Adjust them by eye for the element's size and the distance it travels. Full-screen transitions on mobile run longer and travel farther.
 
 Keep the project's motion library, tokens and curves, and match its motion language wherever no principle here gives a value. A deliberate and consistent project convention is a preference and not a finding. That covers a value too, so a project that presses to `0.95` on every button keeps it. The same detail done two ways within the project is a finding.
 
@@ -92,7 +92,7 @@ Set `initial={false}` on an `AnimatePresence` that wraps a state swap, so the de
 
 ## Cross-fade contextual icons with exact values
 
-Where an icon swaps on an infrequent state change, such as play to pause or copy to copied, cross-fade it. Scale runs `0.25` to `1`, opacity `0` to `1` and blur `4px` to `0px`. With a motion library, use the `0.3` spring. Without one, keep both icons in the DOM and cross-fade over `300ms` with `cubic-bezier(0.2, 0, 0, 1)`.
+Where an icon swaps on an infrequent state change, such as play to pause or copy to copied, cross-fade it. The same holds for icons in a toolbar that appears on selection and for loading and success indicators. Scale runs `0.25` to `1`, opacity `0` to `1` and blur `4px` to `0px`. With a motion library, use the `0.3` spring. Without one, keep both icons in the DOM and cross-fade over `300ms` with `cubic-bezier(0.2, 0, 0, 1)`.
 
 A tab's icon swap and the actions a row reveals on hover fall under **How often it is seen decides whether it moves**. Both recipes are in [icon-transitions.md](icon-transitions.md).
 
@@ -128,7 +128,7 @@ Prefer Motion's gesture props over hand-wired pointer events. `whileTap` also fi
 
 ## Gate motion behind the reduced-motion preference
 
-`better-accessibility` owns the requirement. Where a recipe in the reference files shows only the full-motion form, add this gate when you use it. A global reduced-motion reset in the project's stylesheet counts as the gate for CSS transitions and animations. It never reaches a Motion component, which needs `MotionConfig` or `useReducedMotion()`. Run movement, blur and entrance or exit scale only under `prefers-reduced-motion: no-preference`. The press scale stays, because it is brief feedback and not travel. Under reduced motion, replace them with an opacity cross-fade rather than removing the element instantly. Recipes for CSS, Tailwind and Motion are in [transitions.md](transitions.md#reduced-motion-fallback).
+Gate what `better-accessibility` requires. Where a recipe in the reference files shows only the full-motion form, add this gate when you use it. A global reduced-motion reset in the project's stylesheet counts as the gate for CSS transitions and animations. It never reaches a Motion component, which needs `MotionConfig` or `useReducedMotion()`. Under reduced motion, replace the gated motion with an opacity cross-fade rather than removing the element instantly. Recipes for CSS, Tailwind and Motion are in [transitions.md](transitions.md#reduced-motion-fallback).
 
 ## Suppress transitions on theme switch
 
@@ -140,7 +140,7 @@ Name the exact properties, as in `transition-property: scale, opacity`, and neve
 
 ## will-change fixes a jump you have seen
 
-Add `will-change` only after you see the first frame stutter, or the element shift by `1px`–`2px` as its animation starts or settles. That shift shows most in Safari on iOS. Name the property you animate: `scale` for `scale`, `transform` for `transform`. Limit it to transform properties, `opacity` and `filter`, and never use `all`. See [performance.md](performance.md#use-will-change-sparingly).
+Add `will-change` only after you see the first frame stutter, or the element shift by `1px`–`2px` as its animation starts or settles. Name the property you animate: `scale` for `scale`, `transform` for `transform`. Limit it to transform properties, `opacity` and `filter`, and never use `all`. See [performance.md](performance.md#use-will-change-sparingly).
 
 ## Load only the Motion features in use
 
@@ -160,7 +160,7 @@ Speed hides flaws. Replay every animation you built or changed at a tenth of its
 | `:active` scale with no `:disabled` exclusion | `:not(:disabled):active`, or `enabled:active:` on an element that is never a link |
 | `bounce:` set to anything but `0` | `bounce: 0` |
 | A spring on a transition that changes only color or opacity | `ease-out` with a duration |
-| A modal or panel entering from a `scale` below `0.98` | `0.98` |
+| A modal or panel entering from a `scale` of `0.95` or below | Raise it toward `0.98` |
 | A popup anchored to a trigger with no `transform-origin`, or `origin-center` | The library's origin variable |
 | An exit with the same duration and distance as its enter | `150ms` and a fixed `12px` |
 | `opacity: 0` in a base rule that only an `animation` reveals | Hidden state in the `from` keyframe, `animation-fill-mode: both` |

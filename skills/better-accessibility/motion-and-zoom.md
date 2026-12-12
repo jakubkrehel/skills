@@ -4,34 +4,19 @@
 
 ## prefers-reduced-motion
 
-Wrap animations in `@media (prefers-reduced-motion: no-preference)`, so users who asked for reduced motion get the static version without an override per animation.
+Wrap animations in `@media (prefers-reduced-motion: no-preference)`, so users who asked for reduced motion get the static version without an override per animation. The fallback recipe is `better-motion`'s.
 
-```css
-/* Good: motion is opt-in */
-.card {
-  /* static styles */
-}
-@media (prefers-reduced-motion: no-preference) {
-  .card {
-    transition: transform 200ms ease-out;
-  }
-}
-```
-
-```tsx
-// Tailwind: motion-safe / motion-reduce variants
-<div className="motion-safe:transition-transform motion-safe:hover:-translate-y-1" />
-```
-
-### What to disable vs reduce
+### What to gate vs keep
 
 Reduced motion targets vestibular triggers, not feedback.
 
-| Disable entirely | Replace | Keep |
-| --- | --- | --- |
-| Parallax scrolling | Slide/scale/zoom transitions → opacity cross-fade | Loading spinners and progress |
-| Autoplaying video, GIFs, looping decoration | Smooth scrolling → instant jump | Instant state changes (hover color, focus ring) |
-| Spinning, large-scale movement across the screen | Auto-rotating carousels → start paused | Brief functional feedback (button press) |
+| Disable entirely | Keep |
+| --- | --- |
+| Parallax scrolling | Loading spinners and progress |
+| Autoplaying video, GIFs, looping decoration | Instant state changes (hover color, focus ring) |
+| Spinning, large-scale movement across the screen | Brief functional feedback (button press) |
+
+Slide, scale and zoom transitions and smooth scrolling run only without the preference. Auto-rotating carousels start paused under it.
 
 ## Autoplay and timed UI
 
