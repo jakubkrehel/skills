@@ -4,7 +4,7 @@ Focus rings, skip links, tabindex, focus trapping and the APG keyboard patterns.
 
 ## Focus rings
 
-The browser shows `:focus-visible` for keyboard and assistive-tech focus. It suppresses it for mouse clicks on buttons and links but still shows it in text inputs. An `outline: none` or `focus:outline-none` with no visible replacement leaves sighted keyboard users with no way to see where they are.
+The browser shows `:focus-visible` for keyboard and assistive-tech focus. It suppresses it for mouse clicks on buttons and links but still shows it in text inputs. An `outline: none`, `focus:outline-none` or `focus:outline-hidden` with no visible replacement leaves sighted keyboard users with no way to see where they are.
 
 The browser's unmodified indicator adapts to platform and forced-color settings without the author predicting every background. Adding only `outline-offset` preserves it. A custom `outline: 2px solid` with no color renders `currentColor`, which may fail against the colors the outline crosses. The preference order:
 
@@ -28,15 +28,11 @@ The browser's unmodified indicator adapts to platform and forced-color settings 
 </button>
 ```
 
-Check the whole perimeter of a custom indicator against every adjacent color it crosses. That means component fills, page surfaces, images, gradients and hover and selected states. A token, brand color or `currentColor` passes only when that rendered check does.
+Check the whole perimeter of a custom indicator against every adjacent color it crosses. That means component fills, page surfaces, images, gradients and hover and selected states.
 
 In `forced-colors: active` (Windows High Contrast), keep the default color adjustment or name a system color such as `Highlight`. `forced-color-adjust: none` freezes the authored color, so use it only where you have checked the control stays perceivable.
 
 Group focus styles with `:focus-within` when a wrapper should light up while an inner input has focus, such as a search box with an icon inside the border.
-
-## Focus not obscured
-
-Pad the scroll container with `scroll-padding-block-start` for a sticky header and `scroll-padding-block-end` for a sticky footer or cookie banner. The recipe is `better-layout`'s.
 
 ## Skip link
 
@@ -60,8 +56,6 @@ Target `<main id="main">` and visually hide the link until focused:
   <main id="main">…</main>
 </body>
 ```
-
-Where the scroller sets no `scroll-padding-block-start`, give in-page anchor targets `scroll-margin-block-start`, such as `80px` under a sticky header. The two add up, so never set both for one header.
 
 ## tabindex rules
 

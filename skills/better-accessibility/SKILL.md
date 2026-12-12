@@ -9,7 +9,7 @@ This skill reviews and fixes semantics, keyboard and focus behavior, accessible 
 
 Reviewing means two walks. Keyboard-only, where every flow completes without a mouse. Then screen-reader, where every control announces a name, a role and its state. When unsure, take the platform default over a custom rebuild, and remove ARIA rather than add it.
 
-Contrast measurement and color fixes belong to `better-colors`. Text sizing, iOS input zoom and language metadata belong to `better-typography`. Spacing between targets and spatial RTL belong to `better-layout`. Label, error and alt-text wording belong to `better-writing`. Animation recipes belong to `better-motion`. Hover styling and scroll containment belong to `better-ui`.
+Contrast measurement and color fixes belong to `better-colors`. Text sizing, iOS input zoom and language metadata belong to `better-typography`. Spacing between targets and spatial RTL belong to `better-layout`. Label and error wording belong to `better-writing`. Animation recipes belong to `better-motion`. Hover styling and scroll containment belong to `better-ui`.
 
 ## Criteria, not conventions
 
@@ -29,7 +29,7 @@ Style `:focus-visible`, not bare `:focus`. Keyboard users get a ring and mouse u
 
 A custom ring needs a project focus token or another explicit color. It must reach 3:1 against every adjacent color it crosses under 1.4.11, and a ring drawn in `currentColor` gets the same check. A `2px` solid perimeter with a 3:1 change of contrast is the 2.4.13 AAA target. Never use `outline: none` without a verified replacement, and preserve system colors in forced-colors mode.
 
-A focused element must never sit fully hidden behind a sticky header, footer or banner (2.4.11). Pad the scroller by the sticky chrome's height, a fix `better-layout` owns. Recipes are in [focus-and-keyboard.md](focus-and-keyboard.md).
+A focused element must never sit fully hidden behind a sticky header, footer or banner (2.4.11). Pad the scroller by the sticky chrome's height, a fix `better-layout` owns.
 
 ## Full keyboard support
 
@@ -81,7 +81,7 @@ Inactive controls and logos are exempt. Use `better-colors` to measure the rende
 
 ## Honor prefers-reduced-motion
 
-Wrap movement, scale and blur in `@media (prefers-reduced-motion: no-preference)` so they are opt-in. Opacity fades, loading spinners, instant state changes and a brief press scale stay outside it. Under reduced motion, replace slides and scales with opacity cross-fades, and kill parallax and autoplay entirely. See [motion-and-zoom.md](motion-and-zoom.md).
+Wrap movement, scale and blur in `@media (prefers-reduced-motion: no-preference)` so they are opt-in. Opacity fades, loading spinners, instant state changes and a brief press scale stay outside it. Under reduced motion, kill parallax and autoplay entirely. The fallback recipe is `better-motion`'s. See [motion-and-zoom.md](motion-and-zoom.md).
 
 ## Nothing the user needs runs on a timer
 
@@ -103,13 +103,13 @@ Use headings that describe their sections and form a coherent outline. Expose on
 
 ## Survive zoom and text resize
 
-Text must survive 200% resize (1.4.4), and the page must reflow at 320px width without horizontal scrolling (1.4.10). Text containers take `min-height`, not `height`, and `better-layout` owns the rest of that fix. Never set `maximum-scale=1` or `user-scalable=no` in the viewport meta. iOS input zoom is fixed with `better-typography`'s `16px` rule instead.
+Text must survive 200% resize (1.4.4), and the page must reflow at 320px width without horizontal scrolling (1.4.10). `better-layout` owns the clipping fix. Never set `maximum-scale=1` or `user-scalable=no` in the viewport meta. iOS input zoom is fixed with `better-typography`'s `16px` rule instead.
 
 ## Before you finish
 
 | Pattern | Fix |
 | --- | --- |
-| `outline: none` or `outline-none` with no `focus-visible` replacement nearby | Restore the browser ring or add a verified custom one |
+| `outline: none`, `outline-none` or `outline-hidden` with no `focus-visible` replacement nearby | Restore the browser ring or add a verified custom one |
 | `<div onClick` or `<span onClick` | Use `<button>`, or `<a href>` when it navigates |
 | `role="button"` or `role="tab"` with no `onKeyDown` | Use the native element, or implement the APG key map |
 | `tabIndex={1}` or any positive `tabindex` | Fix the DOM order and use `0` |

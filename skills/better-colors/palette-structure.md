@@ -44,7 +44,7 @@ A pure gray ramp is a perfectly good default. It sits under any accent hue witho
 
 Tinting the neutral toward the accent hue is a stylistic option, not a correction. OKLCH chroma `0.005`–`0.02` at the accent's hue puts the grays in the accent's family. Enough to measure, not enough to name.
 
-Warm neutrals, hue toward orange, read approachable and editorial; cool ones, toward blue, read technical and precise. Whichever you pick, including none, hold it across the whole ramp. A warm gray border on a cool gray background is visible even when neither color is nameable alone.
+Whichever neutral hue you pick, including none, hold it across the whole ramp. A warm gray border on a cool gray background is visible even when neither color is nameable alone.
 
 Neutrals carry the most roles, so they need the most steps. Never generate fewer neutral steps than accent steps.
 
@@ -59,7 +59,7 @@ Two rules govern them:
 
 ## Auditing an existing palette
 
-Before restructuring a system, inventory it. Most codebases hold several times more colors than the design has decisions.
+Before restructuring a system, inventory it.
 
 1. **Collect every literal.** Grep for hex, `rgb(`, `hsl(`, `oklch(` and the project's utility-class prefixes. Include SVG `fill` and `stroke`, chart configs and email templates.
 2. **Sort by perceived lightness within each hue family.** Duplicates surface immediately as near-identical neighbors.

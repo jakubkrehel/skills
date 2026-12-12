@@ -1,6 +1,6 @@
 # Token naming
 
-Naming is what makes a palette usable by anyone who did not build it. For which ramps exist and what each step does, see [palette-structure.md](palette-structure.md).
+For which ramps exist and what each step does, see [palette-structure.md](palette-structure.md).
 
 ## Two tiers
 
@@ -18,7 +18,7 @@ Naming is what makes a palette usable by anyone who did not build it. For which 
 }
 ```
 
-Dark mode, a white-label theme and an increased-contrast variant all repoint the semantic tier. A codebase applying `--blue-600` directly in components has no theming seam. Adding one later means auditing every usage to work out which meant "the accent" and which just wanted blue.
+A codebase applying `--blue-600` directly in components has no theming seam. Adding one later means auditing every usage to work out which meant "the accent" and which just wanted blue.
 
 Add a third, component-level tier (`--color-button-danger-bg`) only where a component genuinely and intentionally diverges from the system. One component token is a documented exception; twenty mean the semantic tier is missing roles.
 

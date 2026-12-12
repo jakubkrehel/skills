@@ -19,7 +19,7 @@ A screenshot or exported image has no values to read. Sizes are ratios to the ca
 
 Scope the run to the frames named. Frames that show the same thing at different widths are one piece at several breakpoints, not separate pieces.
 
-This step is done when you hold a screenshot of every frame in scope and its values for spacing, size, radius, color, type and the components used. From a Figma file they are exact. From an image they are estimates at the scale you stated.
+This step is done when you hold a screenshot of every frame in scope and its values for spacing, size, radius, color, type and the components used. From a Figma file they are exact.
 
 ## 2. Map the design onto the project
 
@@ -42,7 +42,7 @@ Check what data the design needs and wire it to what exists. Where the backend f
 
 Implement the frames, the breakpoints the frames define and the states the file draws, such as hover, empty or error. A state the file does not draw is not yours to design. Leave it to the existing component's default and list it as missing.
 
-Leave everything around the piece as it was. No neighbouring copy edits, no icon swaps, no "while I was here" cleanups. A diff wider than the design is the most common way this goes wrong.
+Leave everything around the piece as it was. No neighbouring copy edits, no icon swaps, no "while I was here" cleanups.
 
 ## 4. Compare against the design
 

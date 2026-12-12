@@ -103,5 +103,3 @@ A status dot that appears after the action completes scales from its own corner:
 | `onPan` | After the pointer moves `3px` while pressed | Has no `while` prop, so set state in `onPanStart` and `onPanEnd` |
 
 Keep a `whileFocus` animation small. It supports the focus indicator `better-accessibility` requires and never replaces it.
-
-A slider thumb, or anything else that follows the pointer and then settles, takes a spring.

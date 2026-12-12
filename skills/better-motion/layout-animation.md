@@ -16,7 +16,7 @@ function Card({ expanded }) {
 }
 ```
 
-Several elements can move at once when each pair has its own id, as in `circle-1`, `circle-2` and `circle-3`. Unrelated elements that share an id animate into each other, so build ids in a list from the item's key.
+Several elements can move at once when each pair has its own id, as in `circle-1`, `circle-2` and `circle-3`. Build ids in a list from the item's key.
 
 ### Values that differ between states
 
@@ -51,8 +51,6 @@ Content that fades while the shared element moves sits inside `AnimatePresence`.
 <AnimatedCircle layoutId="circle-2" />
 ```
 
-A `layoutId` element runs its `initial` and `exit` during the move, and an opacity exit makes it fade mid-flight. Give it neither.
-
 ### Tab indicator
 
 Render the indicator only inside the active tab and let the shared id carry it across. The label sits above it:
@@ -81,11 +79,9 @@ Render the indicator only inside the active tab and let the shared id carry it a
 </div>
 ```
 
-Two tab groups on one page need two different ids.
-
 ### Card to dialog
 
-The card and the dialog popup are separate components that share a `layoutId`, and the card stays mounted behind the dialog. Motion cross-fades two mounted elements that share an id. `AnimatePresence` keeps the popup in the DOM on close until it has animated back to the card:
+The card and the dialog popup are separate components that share a `layoutId`, and the card stays mounted behind the dialog. `AnimatePresence` keeps the popup in the DOM on close until it has animated back to the card:
 
 ```tsx
 <motion.button layoutId={`card-${id}`} onClick={() => setOpen(true)} />
@@ -95,7 +91,7 @@ The card and the dialog popup are separate components that share a `layoutId`, a
 </AnimatePresence>
 ```
 
-The popup takes no `initial` or `exit` props. Keep the project's dialog primitive for focus and dismissal, and render the popup as a `motion` element.
+Keep the project's dialog primitive for focus and dismissal, and render the popup as a `motion` element.
 
 ## Presence modes
 

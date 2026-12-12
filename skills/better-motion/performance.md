@@ -28,7 +28,7 @@ Recipes for transition specificity, compositing hints and loading Motion in part
 <button className="transition-all duration-150 ease-out">
 ```
 
-In Tailwind 4, `transition-transform` covers `transform, translate, scale, rotate`, and in Tailwind 3 only `transform`. Use it when animating transforms alone. Mixing transform and other properties takes the bracket syntax, as in `transition-[scale,opacity,filter]`.
+`transition-transform` covers `transform`, `translate`, `scale` and `rotate`. Use it when animating transforms alone. Mixing transform and other properties takes the bracket syntax, as in `transition-[scale,opacity,filter]`.
 
 ## Use will-change sparingly
 

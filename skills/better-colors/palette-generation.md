@@ -88,7 +88,7 @@ Three things almost always need hand-tuning after the swap:
 
 - **Vividness comes down.** A color that reads as confident on white reads as neon on near-black. Dark appearances need the accent a step or two less vivid.
 - **The dark end needs more separation.** Steps distinguishable as pale backgrounds collapse into each other as dark surfaces.
-- **Contrast does not survive the mirror.** APCA scores mirrored pairs differently, so recheck every pair in both appearances ([contrast.md](contrast.md)).
+- **Contrast does not survive the mirror.** Recheck every pair in both appearances ([contrast.md](contrast.md)).
 
 ### Choosing the switching mechanism
 

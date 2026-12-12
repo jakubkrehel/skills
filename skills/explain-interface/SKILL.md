@@ -37,7 +37,7 @@ Use both where the question is worth it. Prefer the browser when:
 - Several rules match and you need the one that won.
 - The answer depends on motion.
 
-The `chrome-devtools-mcp` server is the easiest browser to add. Its `evaluate_script` takes a function, so every recipe in this skill is written as `() => { ... }`. Pass the same function to Playwright's `page.evaluate`, or call it in the console. The server also has `resize_page` and `take_screenshot` for another width, `list_network_requests` for what is served and `performance_start_trace` for a stutter.
+With `chrome-devtools-mcp`, pass each recipe to `evaluate_script`, which takes a function, so every recipe here is written as `() => { ... }`. Pass the same function to Playwright's `page.evaluate`, or call it in the console. The server also has `resize_page` and `take_screenshot` for another width, `list_network_requests` for what is served and `performance_start_trace` for a stutter.
 
 Never kill a browser you did not start. A `pkill` pattern matching `chrome` takes down the MCP's own browser and every session attached to it, so quit the process you launched by its pid.
 
@@ -71,7 +71,7 @@ Without the page there is no code to read. You are proposing how it could be bui
 
 A visual effect is rarely one declaration. It is a stack, such as an element oversized past its container, a low-alpha multi-stop gradient, a large `filter: blur()` and a `backdrop-filter` layer above.
 
-Report the stack in paint order with the declaration doing the work on each layer. The `linear-gradient()` alone explains little when the blur and the oversize produce most of what the reader sees. [find-the-effect.md](find-the-effect.md) holds the search recipes and the three things that otherwise cost you the answer.
+Report the stack in paint order with the declaration doing the work on each layer. The `linear-gradient()` alone explains little when the blur and the oversize produce most of what the reader sees. [find-the-effect.md](find-the-effect.md) holds the search recipes and the traps that otherwise cost you the answer.
 
 ## Explain the mechanism, not the readout
 

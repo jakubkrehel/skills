@@ -35,13 +35,13 @@ Screenshots come from the first of these that works:
 
 Install nothing. With neither, take no screenshots and follow **Without a browser, fix only what the source proves**.
 
-[browsers.md](browsers.md) holds the commands for both. The sweep in step 4 needs Playwright, and without it the same checks run through `agent-browser`. Start the project's dev server with its own command, or use the URL the request names. Open one page and take one screenshot before going further, so a browser that cannot launch fails now.
+[browsers.md](browsers.md) holds the commands for both. Start the project's dev server with its own command, or use the URL the request names. Open one page and take one screenshot before going further, so a browser that cannot launch fails now.
 
 ## 2. List the routes and the states behind a click
 
 Read the router or the pages directory and list every route. Keep one URL per template, so `/blog/[slug]` is audited once, with the entry that has the longest content.
 
-Then add the states a route hides behind one click, since they are the least tested part of any layout:
+Then add the states a route hides behind one click:
 
 - The navigation menu, at every width that shows a menu button.
 - Each dialog, drawer and popover the route can open.
@@ -66,15 +66,13 @@ The viewport list holds 320px, 390px, both sides of each breakpoint, the two wid
 
 ## 4. Sweep every width, then look at every band
 
-Run the sweep on every route first. [browsers.md](browsers.md#the-sweep) holds the command. It resizes the page every 40px from 320 to 1920 and at each breakpoint. It prints each width where the page scrolls sideways or an element crosses the viewport edge, with the element named, and each container crossing.
+Run the sweep on every route first, with the command in [browsers.md](browsers.md#the-sweep). It names each failing width, the element at fault and each container crossing.
 
 A failing width is where to look first. A `clamp()`, a wrapping grid or a long unbreakable string breaks in the middle of a band, where no breakpoint sits. A pass says nothing about awkward findings, such as a wrapped label or a lone card, so it never replaces looking.
 
-The sweep resizes the page in place, so the fresh loads below still matter.
-
 Load each route fresh at each viewport. A person on a phone never resized a desktop window to get there, and code that reads the width at mount only runs on load.
 
-At each one, record how far the page scrolls sideways, then capture it one viewport at a time, scrolling between captures. A full-page capture of a phone layout arrives too small to read. [browsers.md](browsers.md#what-every-capture-needs) holds the order of a capture, including how to freeze the page so two captures of one width match. Open a route's hidden states at the widths where they exist and capture those too.
+A full-page capture of a phone layout arrives too small to read. [browsers.md](browsers.md#what-every-capture-needs) holds the order of a capture, including how to freeze the page so two captures of one width match. Open a route's hidden states at the widths where they exist and capture those too.
 
 Look at both ends of every band on every route, and read each screenshot against the lists in [checks.md](checks.md). Where a screenshot cannot settle a question, such as the size of a tap target, measure the element in the page.
 
@@ -100,7 +98,7 @@ A fix repairs the layout at the failing widths and leaves the widths that worked
 - `display: none` on content or a control that the narrow layout has no room for.
 - Smaller body or control text, `zoom` or `transform: scale()` to make content fit.
 - `maximum-scale=1` or `user-scalable=no` in the viewport meta, which `better-accessibility` forbids.
-- A new breakpoint at a device width, where the content did not ask for one.
+- A new breakpoint at a device width, which `better-layout` rules out.
 
 A fix that adds a scroll container follows **Hint at hidden content** in `better-layout`. `better-accessibility` says what the container needs for the keyboard to scroll it.
 
@@ -146,3 +144,6 @@ Fix only what the declared values make certain at one of those widths, and repor
 | Pattern | Fix |
 | --- | --- |
 | An outline left in the page, or a script in the repository other than the overflow test | Reload the page and delete what the run added |
+| `overflow-x: hidden` added in the diff | Revert it and repair the constraint that overflows |
+| `display: none` added to hide what overflows, or `zoom` or `transform: scale(` used to fit content | Revert it and repair the constraint |
+| `user-scalable=no` or `maximum-scale=1` in the viewport meta | Remove it and repair the constraint |

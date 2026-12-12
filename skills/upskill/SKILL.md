@@ -14,8 +14,6 @@ Improving the product itself while you're away is `afk`. This skill improves how
 
 A run is meant to take a while. Every prompt gets read, none sampled, and the conclusions get three separate passes: read, count, then try to reject. A report written after one skim of recent sessions repeats what the person already knows.
 
-Readers do the first read. You read their reports in full, then every correction they cite in its own session.
-
 Weight the last month above the rest. It shows how the person works today, and a habit that stopped appearing may be one they already dropped. When the whole history is younger than two months, weight its last third instead and say so in the report.
 
 ## Two records, and one of them expires
@@ -71,7 +69,7 @@ Done when the notes list what the project already has on each rung.
 
 Find where each harness on this machine keeps its sessions. [sources.md](sources.md) lists the usual places and how to confirm each one. Include every path the project has lived at, since worktrees and renamed folders log under their own names.
 
-Write every prompt for this project into `.upskill/`, oldest first, each with its date and session id. Split into files of at most 90,000 characters and of roughly equal size. One file is fine when everything fits.
+Write every prompt for this project into `.upskill/`, oldest first, each with its date and session id. Split into files of at most 90,000 characters and of roughly equal size.
 
 A prompt file may show a paste or an image as a placeholder such as `[Pasted text #1 +37 lines]`. Keep the placeholder and add the paste's first two lines where the harness stored them.
 
@@ -94,7 +92,7 @@ Done when the tallies are in the notes, with each installed skill marked used or
 
 ## 4. Read all of it
 
-Give each file to its own reader with the brief in [reader-brief.md](reader-brief.md), all at once where the harness can run subagents. The brief carries no hypothesis on purpose. A reader told what to look for finds it.
+Give each file to its own reader with the brief in [reader-brief.md](reader-brief.md), all at once where the harness can run subagents. A reader told what to look for finds it.
 
 Where subagents are unavailable, read the files yourself in order and answer the same brief for each.
 
@@ -133,9 +131,8 @@ Done when every confirmed pattern has candidates or a reason it has none.
 
 ## 7. Try to reject each one
 
-This is its own pass over the saved list, as someone who wants it shorter. Ask all five of each candidate:
+This is its own pass over the saved list, as someone who wants it shorter. Ask each candidate every question below:
 
-- Is the pattern the person exploring, not the agent failing?
 - Did it stop appearing in the recent stretch you weighted?
 - Would a lower rung do the same job?
 - Does a rule, a skill or a script already cover it, and if so why did that fail?
@@ -166,7 +163,6 @@ Record what was built and what was turned down in the notes. The next run reads 
 | A proposal has no count | Count it across the full history or move it to the guesses |
 | A count in the report came from a reader | Re-count it yourself |
 | The first proposal is a habit that works | Order by cost, not by count |
-| Most full sessions are gone | Count from the project record and label those counts |
 | No proposal comes from a correction | Count the corrections by reading, as **Check the claims** says |
 | Every proposal is a skill | Walk each one down the rungs |
 | A proposal restates a rule the agent docs already carry | Move it up a rung or cut it |

@@ -142,7 +142,8 @@ The list's 6px padding keeps its own scrolling from clipping focus rings. The re
 }
 
 .state-switcher button:focus-visible {
-  outline: 2px solid rgb(255 255 255 / 0.7);
+  outline: 2px solid;
+  outline-color: auto;
   outline-offset: 2px;
 }
 
@@ -166,7 +167,8 @@ The list's 6px padding keeps its own scrolling from clipping focus rings. The re
 }
 
 .state-switcher-select select:focus-visible {
-  outline: 2px solid rgb(255 255 255 / 0.7);
+  outline: 2px solid;
+  outline-color: auto;
   outline-offset: 2px;
 }
 
