@@ -123,6 +123,7 @@ Text must survive 200% resize (1.4.4), and the page must reflow at 320px width w
 | `maximum-scale=1` or `user-scalable=no` | Remove it |
 | Tooltip on a natively `disabled` control | Text beside it, or `aria-disabled` so it stays focusable |
 | `onDragStart` or a drag library with no button alternative | Add a single-pointer path to the same result |
+| `<a>`/`<div>` converted to `<button>` for semantics | Check CSS tag selectors (`a.close`) and JS selectors, then re-run axe — UA `buttonface` background changes the contrast context |
 
 ## Reporting
 
