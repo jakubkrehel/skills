@@ -1,0 +1,5 @@
+interface:
+  display_name: "Lineup"
+  short_description: "Compare marks at actual size, still or in motion"
+policy:
+  allow_implicit_invocation: false
