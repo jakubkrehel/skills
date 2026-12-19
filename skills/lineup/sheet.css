@@ -1,0 +1,112 @@
+/* Only the sheet furniture uses these styles. Leave the marks to the project. */
+[data-lineup] {
+  --lineup-rule: color-mix(in srgb, currentColor 14%, transparent);
+  --lineup-guide: #3685ff;
+  --lineup-column: 8rem;
+  --lineup-height: 7rem;
+}
+
+[data-lineup-row] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--lineup-column)), 1fr));
+  border-block-start: 1px solid var(--lineup-rule);
+  gap: 1rem 0;
+}
+
+[data-lineup-row] > figure {
+  margin: 0;
+  display: grid;
+  grid-template-rows: var(--lineup-height) auto;
+  place-items: center;
+}
+
+[data-lineup-row] > figure > figcaption {
+  font-size: 0.8125rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+[data-lineup-slot] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: max-content;
+  height: max-content;
+}
+
+/* Neither guide takes up space or catches pointer input. */
+[data-lineup-guides] [data-lineup-slot]::before,
+[data-lineup-guides] [data-lineup-ink]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  inset: 0;
+  color: var(--lineup-guide);
+  outline: 1px dashed;
+  opacity: 0.55;
+  background:
+    linear-gradient(currentColor 0 0) center / 100% 1px no-repeat,
+    linear-gradient(currentColor 0 0) center / 1px 100% no-repeat,
+    linear-gradient(currentColor 0 0) 0 var(--lineup-baseline, -1px) / 100% 1px no-repeat;
+}
+
+[data-lineup-guides] [data-lineup-ink]::after {
+  inset: var(--lineup-ink);
+  outline-style: solid;
+  background: none;
+  opacity: 1;
+}
+
+[data-lineup-tools] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font: 500 0.875rem/1.4 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  accent-color: var(--lineup-guide);
+}
+
+[data-lineup-tools] label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  cursor: pointer;
+}
+
+[data-lineup-tools] button {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border: 1px solid var(--lineup-rule);
+  border-radius: 0.5rem;
+  width: 4.5rem;
+  min-height: 2rem;
+  cursor: pointer;
+}
+
+[data-lineup-tools] input {
+  margin: 0;
+  cursor: pointer;
+}
+
+[data-lineup-playhead] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: min(100%, 10rem);
+}
+
+[data-lineup-playhead] input {
+  flex: 1;
+  min-width: 0;
+  height: 2rem;
+}
+
+[data-lineup-playhead] span {
+  width: 7ch;
+  text-align: end;
+}
