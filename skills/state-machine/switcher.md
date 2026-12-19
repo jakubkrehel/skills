@@ -107,8 +107,7 @@ The list's 6px padding keeps its own scrolling from clipping focus rings. The re
 .state-switcher-heading {
   padding: 4px 10px 6px;
   font: inherit;
-  font-weight: 200;
-  color: rgb(255 255 255 / 0.48);
+  color: rgb(255 255 255 / 0.54);
 }
 
 .state-switcher button {
