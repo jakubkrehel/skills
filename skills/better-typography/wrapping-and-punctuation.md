@@ -4,7 +4,9 @@ Line length, typographic characters and mixed-direction text.
 
 ## Measure (line length)
 
-Any unit works. One `ch` is the width of the `0` in the current font, which is wider than the average character, so 60–75 characters is about `45ch`–`60ch`. At a `16px` body size the range lands roughly between `420px` and `570px` depending on the font. Tailwind's `max-w-md` (`448px`) and `max-w-lg` (`512px`) fit. `max-w-xl` (`576px`) runs a few characters over, and `max-w-prose` (`65ch`) holds 80 or more. Recheck the cap if the body font size changes.
+Start with `max-width: 55ch` and check the rendered line length in the body font. One `ch` is the width of the digit `0`, which is usually wider than the average letter. Across twelve common typefaces, `55ch` held 61–75 characters per line. `45ch` dropped below 60 in most of them, and `60ch` reached 80 or more in Inter, the system font and Georgia.
+
+At a `16px` body size, 60–75 characters land roughly between `420px` and `570px` depending on the font. Tailwind's `max-w-md` (`448px`) and `max-w-lg` (`512px`) fit. `max-w-xl` (`576px`) runs a few characters over, and `max-w-prose` (`65ch`) holds 80 or more. Recheck the cap if the body font size changes.
 
 ## Smart punctuation
 

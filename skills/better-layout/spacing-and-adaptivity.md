@@ -175,4 +175,4 @@ Typical clip-prone spots are the bottom edge of a resizable pane, the bottom of 
 
 - Size full-height panes with `100dvh`, not `100vh`, which ignores mobile browser toolbars.
 - Give a modal `max-height: 100dvh`, a scrolling body and an action row outside the scroll area.
-- Keep primary actions in stable chrome, such as a sticky footer with safe-area padding or the top of the view.
+- Give a sticky footer safe-area padding.
