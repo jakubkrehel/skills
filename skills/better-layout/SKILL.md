@@ -19,7 +19,7 @@ Space groups first, background shapes second, separator lines last and only wher
 
 ## Keep controls distinct from content
 
-Give every interactive element a background shape, a border, an underline or a consistent placement zone such as a toolbar. A control styled like the static text beside it does not read as a control. See [grouping-and-alignment.md](grouping-and-alignment.md#keep-controls-distinct-from-content).
+Give every interactive element a background shape, a border, an underline or a consistent placement zone, such as a toolbar or the last column of a table. One of these is enough. A control styled like the static text beside it does not read as a control. An action repeated on every row stays borderless in its own column, and the lesser of two actions stays quieter than the one beside it. See [grouping-and-alignment.md](grouping-and-alignment.md#keep-controls-distinct-from-content).
 
 ## Align to shared edges
 
@@ -59,7 +59,7 @@ Content scrolls beneath sticky chrome. Set `scroll-padding-block-start` to the s
 
 ## Hold structure until it breaks
 
-Breakpoints come from the content, not device presets. Keep the expanded layout until it stops fitting, then collapse. Prefer container queries for component-level adaptation, and test the smallest and largest supported sizes first. See [spacing-and-adaptivity.md](spacing-and-adaptivity.md#hold-structure-until-it-breaks).
+Breakpoints come from the content, not device presets. Keep the expanded layout until it stops fitting, then collapse. Short cards share a row for as long as they fit, so what follows them stays on the first screen. When a table turns into a list on a phone, keep the number people compare at the trailing edge of every row. Give the status a line of its own, so a long translation can't push the number around. Prefer container queries for component-level adaptation, and test the smallest and largest supported sizes first. See [spacing-and-adaptivity.md](spacing-and-adaptivity.md#hold-structure-until-it-breaks).
 
 ## Say which children shrink
 
@@ -73,7 +73,7 @@ Set `min-width: 0` on the child that holds text and `minmax(0, 1fr)` on a `1fr` 
 
 Translated strings grow, and short ones grow proportionally more, so a one-word button label is the riskiest thing on the screen. Size text containers with `max-width` and `min-height`, never a fixed width or height, and let rows wrap. Test with pseudo-localization and one long-string locale such as German.
 
-Never park a critical action where resizing, zoom or scrolling clips it. Keep it in the normal flow or in stable chrome. See [spacing-and-adaptivity.md](spacing-and-adaptivity.md#plan-for-growth-and-clipping).
+Never park a critical action where resizing, zoom or scrolling clips it. Keep it in the normal flow or in stable chrome. On a wide screen that is the top bar or the page header. A sticky footer hides the content behind it, so use one only where the screen is too narrow to keep the action at the top. See [spacing-and-adaptivity.md](spacing-and-adaptivity.md#plan-for-growth-and-clipping).
 
 ## Before you finish
 
