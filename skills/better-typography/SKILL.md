@@ -55,7 +55,7 @@ Kerning is built into the font and on by default. `font-kerning: none` is never 
 
 ## Cap the measure
 
-Cap long-form text at 60–75 characters per line. Any unit works, as long as a cap exists and the line length lands in range. In `ch`, use `55ch`. One `ch` is the width of a `0`, which is wider than the average letter, so `60ch` already reaches 80 characters in Inter and the system font. See [unit choices and the pixel equivalents](wrapping-and-punctuation.md#measure-line-length).
+Cap long-form text at 60–75 characters per line. Any unit works, as long as a cap exists and the line length lands in range. See [unit choices and the pixel equivalents](wrapping-and-punctuation.md#measure-line-length).
 
 ## Wrap deliberately
 
