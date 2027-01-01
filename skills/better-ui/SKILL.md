@@ -59,6 +59,7 @@ Icons use `currentColor` and take hover, selected and disabled states from CSS c
 | `fill="#..."` or `stroke="#..."` inside an icon SVG | `currentColor` |
 | Plain-CSS `:hover` or Tailwind 3 `hover:` outside `@media (hover: hover)` | Wrap it in the query |
 | `overflow: auto` or `overflow-y-auto` on a dialog, drawer or menu with no `overscroll-behavior` | `overscroll-behavior: contain` |
+| Raw emoji in dashboards, empty states or badges | SVG icon from a real icon set (Lucide or equivalent) — emoji render inconsistently across platforms and read as generated |
 
 ## Reporting
 
