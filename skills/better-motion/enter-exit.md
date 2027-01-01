@@ -9,7 +9,9 @@ Split a short display headline into words, staggered `80ms` apart, where it shou
 ### Motion
 
 ```tsx
-const item = {
+import { motion, type Variants } from "motion/react";
+
+const item: Variants = {
   hidden: { opacity: 0, y: 12, filter: "blur(4px)" },
   visible: {
     opacity: 1,

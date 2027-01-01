@@ -65,7 +65,9 @@ Where the button has no variant API to carry the opt-out, apply the scale class 
 ```tsx
 const tapScale = "enabled:active:scale-[0.96]";
 
-function Button({ static: isStatic, className, children, ...props }) {
+type ButtonProps = React.ComponentProps<"button"> & { static?: boolean };
+
+function Button({ static: isStatic, className, children, ...props }: ButtonProps) {
   return (
     <button
       className={cn(
@@ -81,8 +83,10 @@ function Button({ static: isStatic, className, children, ...props }) {
 }
 
 // Usage
-<Button>Click me</Button>           {/* scales on press */}
-<Button static>Submit</Button>       {/* no scale */}
+<>
+  <Button>Click me</Button>          {/* scales on press */}
+  <Button static>Submit</Button>     {/* no scale */}
+</>
 ```
 
 ## One transition for the surface

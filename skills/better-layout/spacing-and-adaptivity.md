@@ -12,19 +12,23 @@ Recipes for control clearance, edge insets, disclosure cues, edge behavior, brea
 
 Nothing marks where one borderless target ends and the next begins, so the space is the boundary.
 
-```html
-<!-- Good: bordered buttons at 12px -->
-<div class="flex gap-3">
-  <button class="rounded-lg border px-4 py-2">Cancel</button>
-  <button class="rounded-lg bg-blue-600 px-4 py-2 text-white">Save</button>
-</div>
+```tsx
+import { Archive, Share, Trash } from "lucide-react";
 
-<!-- Bad: three borderless icon buttons packed at 4px -->
-<div class="flex gap-1">
-  <button><TrashIcon /></button>
-  <button><ArchiveIcon /></button>
-  <button><ShareIcon /></button>
-</div>
+<>
+  {/* Good: bordered buttons at 12px */}
+  <div className="flex gap-3">
+    <button className="rounded-lg border px-4 py-2">Cancel</button>
+    <button className="rounded-lg bg-blue-600 px-4 py-2 text-white">Save</button>
+  </div>
+
+  {/* Bad: three borderless icon buttons packed at 4px */}
+  <div className="flex gap-1">
+    <button aria-label="Delete"><Trash /></button>
+    <button aria-label="Archive"><Archive /></button>
+    <button aria-label="Share"><Share /></button>
+  </div>
+</>
 ```
 
 ## Inset buttons from the edges

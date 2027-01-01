@@ -98,13 +98,18 @@ A custom overlay that can't use `<dialog>` needs `role="dialog"`, `aria-modal="t
 
 ```tsx
 // On open
-document.getElementById("app-content").inert = true;
+const app = document.getElementById("app-content");
 const dialog = dialogRef.current;
-(dialog.querySelector("[autofocus]") ??
-  dialog.querySelector("button, [href], input, select, textarea"))?.focus();
+if (app && dialog) {
+  app.inert = true;
+  const initialFocus =
+    dialog.querySelector<HTMLElement>("[autofocus]") ??
+    dialog.querySelector<HTMLElement>("button, [href], input, select, textarea");
+  initialFocus?.focus();
+}
 
 // On close
-document.getElementById("app-content").inert = false;
+if (app) app.inert = false;
 triggerRef.current?.focus();
 ```
 

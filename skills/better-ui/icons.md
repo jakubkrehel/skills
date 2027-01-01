@@ -47,8 +47,15 @@ Draw every icon with `currentColor` and let CSS state drive the color. Strip har
 
 ```html
 <!-- Tailwind, with the project's token names -->
-<button class="text-icon-muted hover:text-icon-strong aria-pressed:text-icon-active disabled:opacity-40">
-  <BookmarkIcon />
+<button
+  type="button"
+  aria-label="Bookmark"
+  aria-pressed="false"
+  class="text-icon-muted hover:text-icon-strong aria-pressed:text-icon-active disabled:opacity-40"
+>
+  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+    <path d="M5 3h10v14l-5-3-5 3z" stroke-linejoin="round" />
+  </svg>
 </button>
 ```
 
