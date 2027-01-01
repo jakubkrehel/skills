@@ -1,4 +1,4 @@
-<a href="https://interfaces.dev/">
+<a href="https://interfaces.dev/skills?utm_source=github&utm_medium=readme&utm_campaign=skills">
   <img width="320" height="168" alt="interfaces.dev" src="https://ho1jr3x2dcwdu3t5.public.blob.vercel-storage.com/og-readme.png" />
 </a>
 
@@ -6,7 +6,7 @@
 
 A collection of agent skills that cover UI, motion, typography, colors, accessibility, layout, product writing and help you build a great interface.
 
-These skills cover topics that I write about on [my personal website](https://jakub.kr/) and my design engineering magazine, [Interfaces](https://interfaces.dev/).
+These skills cover topics that I write about on [my personal website](https://jakub.kr/) and my design engineering magazine, [Interfaces](https://interfaces.dev/skills?utm_source=github&utm_medium=readme&utm_campaign=skills).
 
 ## Install
 
